@@ -1,3 +1,4 @@
+import 'lenis/dist/lenis.css';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -5,73 +6,76 @@ import './styles/components/type.css';
 import './styles/components/pill.css';
 import './styles/components/header.css';
 import './styles/components/panel.css';
-import './styles/components/hero.css';
-import './styles/foundation.css';
+import './styles/components/loader.css';
+import './styles/walk.css';
 
 import content from '../content/en.json';
-import { prepareReveal } from './lib/words';
-import { mountFoundation } from './foundation';
+import { FrameStore, SCENES, type Manifest, type SceneKey, type Tier } from './engine/frames';
+import { Loader } from './ui/loader';
+import { Walk } from './walk/walk';
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 
-function revealOnView(): void {
-  const containers = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  containers.forEach(prepareReveal);
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.25 },
-  );
-  containers.forEach((el) => io.observe(el));
-}
+const tier: Tier = window.matchMedia('(max-width: 820px)').matches ? 'v' : 'd';
+let sound = false;
 
 function wireSound(): void {
   const btn = document.getElementById('snd');
   if (!btn) return;
   const label = btn.querySelector('span');
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
+  const set = (on: boolean) => {
+    sound = on;
     btn.setAttribute('aria-pressed', String(on));
     if (label) label.textContent = on ? content.header.soundOn : content.header.soundOff;
-  });
-}
-
-function wireJourney(): void {
-  const root = document.documentElement;
-  let ticking = false;
-  const update = () => {
-    const max = root.scrollHeight - window.innerHeight;
-    root.style.setProperty('--journey', max > 0 ? (window.scrollY / max).toFixed(4) : '0');
-    ticking = false;
   };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true },
-  );
-  update();
+  btn.addEventListener('click', () => set(!sound));
+  document.addEventListener('northfold:sound', (e) => set((e as CustomEvent<boolean>).detail));
 }
 
-async function start(): Promise<void> {
-  // Wait for the display fonts so words are measured and revealed in their final shapes.
-  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-  revealOnView();
-  if (reduceMotion)
-    document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
+/** Reload when the device tier changes (for example a tablet rotating past 820 px). */
+function watchTier(): void {
+  window
+    .matchMedia('(max-width: 820px)')
+    .addEventListener('change', () => window.location.reload());
+}
+
+async function boot(): Promise<void> {
   wireSound();
-  wireJourney();
-  mountFoundation();
+  const manifest = (await fetch('/rooms/manifest.json').then((r) => r.json())) as Manifest;
+  const store = new FrameStore(manifest, tier);
+  const loader = new Loader(
+    document.getElementById('ldr') as HTMLElement,
+    content.loader.ticker,
+    store.url('arrival', 0),
+  );
+
+  // Required before the gate opens: every 2nd frame of the arrival walk, the first frame of each
+  // room, and the display fonts.
+  const n = store.count('arrival');
+  const required: Array<[SceneKey, number]> = [];
+  for (let i = 0; i < n; i += 2) required.push(['arrival', i]);
+  for (const s of SCENES.slice(1)) required.push([s, 0]);
+  let fontsDone = 0;
+  const fonts = document.fonts.ready.then(() => {
+    fontsDone = 1;
+  });
+  await store.preload(required, (done, total) => {
+    loader.progress = (done / total) * 0.94 + fontsDone * 0.06;
+  });
+  await fonts;
+
+  const walk = new Walk(store);
+  await store.decode('arrival', 0);
+  store.startBackground();
+  loader.progress = 1;
+  (window as unknown as { northfold: Walk }).northfold = walk;
+
+  const choice = await loader.gate();
+  document.dispatchEvent(new CustomEvent('northfold:sound', { detail: choice === 'sound' }));
+  loader.hide();
+  walk.start();
 }
 
-start();
+watchTier();
+void boot();

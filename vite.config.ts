@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import contentPlugin from './tools/content-plugin';
+import contentPlugin from './tools/content-plugin.ts';
 
 const contentFile = fileURLToPath(new URL('./content/en.json', import.meta.url));
 

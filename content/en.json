@@ -1,5 +1,5 @@
 {
-  "_note": "All visible copy lives here. Wrap words in *asterisks* to set them in the orange sans voice. Each headline is a list of lines.",
+  "_note": "All visible copy lives here. Wrap words in *asterisks* to set them in the orange sans voice. Headlines are lists of lines.",
   "brand": {
     "name": "Northfold",
     "tag": "STUDIO",
@@ -8,6 +8,18 @@
   "meta": {
     "title": "Northfold · Brand, video, web and print studio",
     "description": "One studio for the whole story: a brand people recognise, content they stop for, a website that wins the click, and print they keep."
+  },
+  "loader": {
+    "ticker": [
+      "Preparing",
+      "Lighting the rooms",
+      "Setting the scene",
+      "Opening the doors",
+      "Preparing"
+    ],
+    "enterSound": "Enter with sound",
+    "enterQuiet": "Enter quietly",
+    "label": "Loading"
   },
   "header": {
     "cta": "Start a project",
@@ -19,14 +31,57 @@
     "lede": "Brand, video, web and print for growing businesses. One studio designs it, films it, builds it and prints it.",
     "cta": "Start a project",
     "small": "Send us your links. We look at your brand, your content and your site, and show you what we would change first. You only pay if you go ahead.",
-    "scroll": "Scroll"
+    "scroll": "Scroll",
+    "story": ["We build you", "*one story.*"],
+    "loop": ["Be known.", "Be seen.", "Be chosen.", "*Be kept.*"],
+    "loopHint": "Scroll, and we will show you around."
+  },
+  "inter": {
+    "A": { "kicker": "It starts with a name", "line": "First, they need to *know you.*" },
+    "B": { "kicker": "They know your name", "line": "Now they *see you.*" },
+    "C": { "kicker": "They stopped scrolling", "line": "Now they *click.*" },
+    "D": { "kicker": "They chose you", "line": "Now they *hold it.*" },
+    "E": {
+      "kicker": "Four rooms, one studio",
+      "line": "We built the *whole story.*",
+      "lead": "Every room you walked through is something we make. Start with the one you need most."
+    }
   },
   "rooms": {
     "brand": {
       "title": ["A brand people", "*recognise in a second.*"],
       "lede": "Logo, colours, type and the rules that hold them together, so every touchpoint looks like you.",
-      "act": "Drag to spin · click to open",
+      "act": "Drag the cards · click to open",
       "more": "How we build brands"
+    },
+    "video": {
+      "title": ["Content people", "*stop scrolling for.*"],
+      "lede": "Reels, ads and brand films, scripted, shot and edited in-house for every feed.",
+      "act": "Drag to spin · click to watch",
+      "more": "How we make content"
+    },
+    "web": {
+      "title": ["One clear next step,", "*on every screen.*"],
+      "lede": "Websites and apps that explain you in seconds and turn visitors into enquiries.",
+      "act": "Drag to switch · tap to open",
+      "more": "How we build sites"
+    },
+    "print": {
+      "title": ["Something they keep", "*on the shelf.*"],
+      "lede": "Packaging, brochures and print that feel as good in the hand as they look on screen.",
+      "act": "Move to turn · click to open",
+      "more": "How we make print"
     }
+  },
+  "pick": {
+    "kicker": "We built the whole story",
+    "title": ["Pick", "*where to start.*"],
+    "lead": "Tap what is not working. The rooms you just walked through light up as your plan.",
+    "pending": "The pick board arrives in milestone 5."
+  },
+  "after": {
+    "kicker": "After the walk",
+    "title": ["Case studies, contact,", "*FAQ and footer.*"],
+    "note": "This part of the page is built in milestone 5."
   }
 }

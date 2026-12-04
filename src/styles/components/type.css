@@ -11,7 +11,7 @@
 }
 
 .d1 em,
-.bt9 em {
+.bt em {
   font: 600 calc(var(--em-scale) * 1em) / 0.98 var(--f-sans);
   font-style: normal;
   letter-spacing: var(--em-track);
