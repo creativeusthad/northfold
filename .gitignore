@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+# Source videos and raw renders never go into the repository.
+renders/
+*.mp4
+*.mov

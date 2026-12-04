@@ -1,0 +1,32 @@
+{
+  "_note": "All visible copy lives here. Wrap words in *asterisks* to set them in the orange sans voice. Each headline is a list of lines.",
+  "brand": {
+    "name": "Northfold",
+    "tag": "STUDIO",
+    "email": "hello@northfold.example"
+  },
+  "meta": {
+    "title": "Northfold · Brand, video, web and print studio",
+    "description": "One studio for the whole story: a brand people recognise, content they stop for, a website that wins the click, and print they keep."
+  },
+  "header": {
+    "cta": "Start a project",
+    "soundOff": "Sound off",
+    "soundOn": "Sound on"
+  },
+  "hero": {
+    "title": ["We make you known,", "*and keep you remembered.*"],
+    "lede": "Brand, video, web and print for growing businesses. One studio designs it, films it, builds it and prints it.",
+    "cta": "Start a project",
+    "small": "Send us your links. We look at your brand, your content and your site, and show you what we would change first. You only pay if you go ahead.",
+    "scroll": "Scroll"
+  },
+  "rooms": {
+    "brand": {
+      "title": ["A brand people", "*recognise in a second.*"],
+      "lede": "Logo, colours, type and the rules that hold them together, so every touchpoint looks like you.",
+      "act": "Drag to spin · click to open",
+      "more": "How we build brands"
+    }
+  }
+}

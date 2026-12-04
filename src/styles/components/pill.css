@@ -1,0 +1,158 @@
+/* Pill buttons: primary (orange with ink arrow chip) and ghost. Measured from the reference. */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font: 500 14px/1 var(--f-sans);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.5s var(--xo),
+    background-size 0.6s var(--xo),
+    box-shadow 0.4s,
+    color 0.3s;
+}
+
+.pill i {
+  font-style: normal;
+  transition:
+    transform 0.55s var(--xo),
+    background 0.4s,
+    color 0.4s;
+}
+
+.pill:active {
+  transform: scale(0.95);
+}
+
+.pill.sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.pill.big {
+  height: 54px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+/* Primary: orange, an ink fill wipes in from the left on hover, the chip turns. */
+.pill.pri {
+  overflow: hidden;
+  padding-right: 6px;
+  color: #fff;
+  background-color: var(--o);
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 100%;
+  box-shadow: 0 10px 30px -12px rgb(255 90 15 / 0.7);
+}
+
+.pill.pri.big {
+  padding-right: 8px;
+}
+
+.pill.pri i {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--o);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.pill.pri.big i {
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
+}
+
+/* The slow glint that passes over primary pills. */
+.pill.pri::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -60%;
+  width: 38%;
+  background: linear-gradient(
+    100deg,
+    rgb(255 255 255 / 0),
+    rgb(255 255 255 / 0.35),
+    rgb(255 255 255 / 0)
+  );
+  transform: skewX(-18deg);
+  animation: glint 6.5s var(--xo) infinite;
+  pointer-events: none;
+}
+
+@keyframes glint {
+  0%,
+  70% {
+    transform: skewX(-18deg) translateX(0);
+  }
+  100% {
+    transform: skewX(-18deg) translateX(560%);
+  }
+}
+
+@media (hover: hover) {
+  .pill.pri:hover {
+    background-size: 100% 100%;
+    box-shadow: 0 14px 34px -12px rgb(22 17 14 / 0.6);
+  }
+  .pill.pri:hover i {
+    background: var(--o);
+    color: var(--ink);
+    transform: rotate(45deg);
+  }
+  .pill.ghost:hover i {
+    transform: translate(2px, -2px);
+  }
+}
+
+.pill.pri:active {
+  transform: scale(0.88);
+}
+
+/* Ghost: transparent with a faint ivory ring. */
+.pill.ghost {
+  color: var(--iv);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgb(246 242 234 / 0.16);
+}
+
+@media (hover: hover) {
+  .pill.ghost:hover {
+    box-shadow: inset 0 0 0 1.5px rgb(246 242 234 / 0.42);
+  }
+}
+
+@media (max-width: 820px) {
+  .pill.pri i {
+    width: 28px;
+    height: 28px;
+  }
+  .pill.pri.big i {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill.pri::after {
+    display: none;
+  }
+}

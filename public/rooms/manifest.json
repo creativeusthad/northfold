@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "standIn": true,
+  "scenes": {
+    "arrival": {
+      "label": "ARRIVAL",
+      "tiers": {
+        "d": {
+          "count": 90,
+          "w": 1920,
+          "h": 1080
+        },
+        "v": {
+          "count": 90,
+          "w": 1080,
+          "h": 1920
+        },
+        "s": {
+          "count": 14,
+          "w": 640,
+          "h": 360
+        }
+      }
+    },
+    "brand": {
+      "label": "BRAND IDENTITY",
+      "tiers": {
+        "d": {
+          "count": 72,
+          "w": 1920,
+          "h": 1080
+        },
+        "v": {
+          "count": 72,
+          "w": 1080,
+          "h": 1920
+        },
+        "s": {
+          "count": 14,
+          "w": 640,
+          "h": 360
+        }
+      }
+    },
+    "video": {
+      "label": "CONTENT, MOTION, VIDEO",
+      "tiers": {
+        "d": {
+          "count": 72,
+          "w": 1920,
+          "h": 1080
+        },
+        "v": {
+          "count": 72,
+          "w": 1080,
+          "h": 1920
+        },
+        "s": {
+          "count": 14,
+          "w": 640,
+          "h": 360
+        }
+      }
+    },
+    "web": {
+      "label": "WEB AND APP",
+      "tiers": {
+        "d": {
+          "count": 72,
+          "w": 1920,
+          "h": 1080
+        },
+        "v": {
+          "count": 72,
+          "w": 1080,
+          "h": 1920
+        },
+        "s": {
+          "count": 14,
+          "w": 640,
+          "h": 360
+        }
+      }
+    },
+    "print": {
+      "label": "PRINT AND PACKAGING",
+      "tiers": {
+        "d": {
+          "count": 72,
+          "w": 1920,
+          "h": 1080
+        },
+        "v": {
+          "count": 72,
+          "w": 1080,
+          "h": 1920
+        },
+        "s": {
+          "count": 14,
+          "w": 640,
+          "h": 360
+        }
+      }
+    }
+  }
+}
