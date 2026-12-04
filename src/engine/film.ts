@@ -1,8 +1,9 @@
 /**
- * The film canvas: draws a scene frame cover-fitted to the viewport.
- * During a transition it draws the outgoing and incoming scenes; milestone 2 blends them with a
- * cross-fade, milestone 3 replaces that with the reference's five transition shapes.
+ * The film canvas: draws a scene frame cover-fitted to the viewport, padded slightly so the
+ * camera can "look around" (shift a few pixels towards the pointer, or the phone's tilt).
+ * Transitions are drawn over it by the Fx canvas; if WebGL is missing it cross-fades instead.
  */
+import type { Look } from './fx';
 import type { FrameStore, SceneKey } from './frames';
 
 export type Layer = { scene: SceneKey; index: number } | { road: true };
@@ -10,8 +11,13 @@ export type Layer = { scene: SceneKey; index: number } | { road: true };
 export interface FilmState {
   base: Layer;
   over?: Layer;
-  mix?: number; // 0..1 opacity of `over`
+  mix?: number; // 0..1 opacity of `over` (cross-fade fallback only)
 }
+
+/** Headroom around the cover fit, so looking around never shows an edge. */
+export const LOOK_PAD = 1.04;
+
+type Painter = (ctx: CanvasRenderingContext2D, lx: number, ly: number) => void;
 
 export class Film {
   readonly canvas: HTMLCanvasElement;
@@ -43,25 +49,27 @@ export class Film {
   }
 
   /** Draws the state; skips the work when nothing visible changed. */
-  draw(state: FilmState): void {
+  draw(state: FilmState, look: Look): void {
     const a = this.resolve(state.base);
     const b = state.over ? this.resolve(state.over) : null;
     const mix = b ? Math.round((state.mix ?? 0) * 100) / 100 : 0;
-    const k = `${a.key}|${b ? b.key : ''}|${mix}|${this.w}x${this.h}`;
+    const lx = Math.round(look.x * this.dpr);
+    const ly = Math.round(look.y * this.dpr);
+    const k = `${a.key}|${b ? b.key : ''}|${mix}|${lx},${ly}|${this.w}x${this.h}`;
     if (k === this.lastKey) return;
     this.lastKey = k;
 
     const { ctx } = this;
     ctx.globalAlpha = 1;
-    a.paint(ctx);
+    a.paint(ctx, lx, ly);
     if (b && mix > 0) {
       ctx.globalAlpha = mix;
-      b.paint(ctx);
+      b.paint(ctx, lx, ly);
       ctx.globalAlpha = 1;
     }
   }
 
-  private resolve(layer: Layer): { key: string; paint: (ctx: CanvasRenderingContext2D) => void } {
+  private resolve(layer: Layer): { key: string; paint: Painter } {
     if ('road' in layer) {
       return { key: 'road', paint: (ctx) => this.paintRoad(ctx) };
     }
@@ -71,15 +79,24 @@ export class Film {
     }
     return {
       key: `${layer.scene}:${hit.index}`,
-      paint: (ctx) => this.paintCover(ctx, hit.bitmap),
+      paint: (ctx, lx, ly) => this.paintCover(ctx, hit.bitmap, lx, ly),
     };
   }
 
-  private paintCover(ctx: CanvasRenderingContext2D, img: ImageBitmap): void {
-    const s = Math.max(this.w / img.width, this.h / img.height);
+  private paintCover(
+    ctx: CanvasRenderingContext2D,
+    img: ImageBitmap,
+    lx: number,
+    ly: number,
+  ): void {
+    const s = Math.max(this.w / img.width, this.h / img.height) * LOOK_PAD;
     const dw = img.width * s;
     const dh = img.height * s;
-    ctx.drawImage(img, (this.w - dw) / 2, (this.h - dh) / 2, dw, dh);
+    const mx = (dw - this.w) / 2;
+    const my = (dh - this.h) / 2;
+    const x = -mx + Math.max(-mx, Math.min(mx, lx));
+    const y = -my + Math.max(-my, Math.min(my, ly));
+    ctx.drawImage(img, x, y, dw, dh);
   }
 
   private paintEmpty(ctx: CanvasRenderingContext2D): void {

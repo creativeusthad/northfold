@@ -1,10 +1,15 @@
 /**
  * Text blocks of the walk (hero, story lines, chapter captions, room panels, pick heading).
- * Each block lives over part of the timeline: it ramps in from `a` over `ri` and out from `z`
- * over `ro`, in the local progress of its segment, exactly like the reference's text blocks.
- * Opacity follows the ramps; the "in" class (which plays the word reveal) switches at thresholds.
+ *
+ * Most blocks live over part of the timeline: they ramp in from `a` over `ri` and out from `z`
+ * over `ro`, in the local progress of their segment, like the reference's text blocks. Opacity
+ * follows the ramps; the "in" class (which plays the word reveal) switches at thresholds.
+ *
+ * Chapter captions follow the reference's transition-caption curve instead: in over the first 16%
+ * of the transition rising 26 px, out between 80% and 98%. The last caption (E) shrinks and flies
+ * up to where the pick board's heading appears.
  */
-import { ramp, type Timeline } from '../engine/timeline';
+import { clamp, ramp, smooth, type Timeline } from '../engine/timeline';
 import { prepareReveal } from '../lib/words';
 
 type Kind = 'plate' | 'still' | 'group' | 'inter';
@@ -21,7 +26,7 @@ interface BlockDef {
   intro?: boolean; // waits for the enter gate
 }
 
-/* Timings measured from the reference's tx() calls (V2 desktop). */
+/* Timings measured from the reference (V2). Captions (kind 'inter') ignore a/z/ri/ro. */
 const DEFS: BlockDef[] = [
   { id: 'hero', seg: 'hero', a: -0.4, z: 0.04, ri: 0.1, ro: 0.09, kind: 'plate', intro: true },
   {
@@ -34,22 +39,23 @@ const DEFS: BlockDef[] = [
     kind: 'group',
     lines: [0.09, 0.46],
   },
-  { id: 'A', seg: 'A', a: 0, z: 0.88, ri: 0.2, ro: 0.12, kind: 'inter' },
+  { id: 'A', seg: 'A', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
   { id: 'brand', seg: 'brand', a: -0.06, z: 1.06, ri: 0.1, ro: 0.09, kind: 'still' },
-  { id: 'B', seg: 'B', a: 0, z: 0.88, ri: 0.2, ro: 0.12, kind: 'inter' },
+  { id: 'B', seg: 'B', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
   { id: 'video', seg: 'video', a: -0.06, z: 1.06, ri: 0.1, ro: 0.09, kind: 'still' },
-  { id: 'C', seg: 'C', a: 0, z: 0.88, ri: 0.2, ro: 0.12, kind: 'inter' },
+  { id: 'C', seg: 'C', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
   { id: 'web', seg: 'web', a: -0.06, z: 1.06, ri: 0.1, ro: 0.09, kind: 'still' },
-  { id: 'D', seg: 'D', a: 0, z: 0.88, ri: 0.2, ro: 0.12, kind: 'inter' },
+  { id: 'D', seg: 'D', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
   { id: 'print', seg: 'print', a: -0.06, z: 1.06, ri: 0.1, ro: 0.09, kind: 'still' },
-  { id: 'E', seg: 'E', a: 0.04, z: 0.72, ri: 0.16, ro: 0.14, kind: 'inter' },
-  { id: 'pull', seg: 'pull', a: -0.1, z: 9, ri: 0.18, ro: 0.1, kind: 'still' },
+  { id: 'E', seg: 'E', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
+  // The pick heading fades in during the second half of transition E (52% to 78%) and stays.
+  { id: 'pull', seg: 'E', a: 0.52 * 0.97, z: 99, ri: 0.26 * 0.97, ro: 0.1, kind: 'still' },
 ];
 
 interface Block extends BlockDef {
   el: HTMLElement;
   lineEls: HTMLElement[];
-  state: { op: string; ty: string; vis: boolean; inn: boolean; lines: boolean[] };
+  state: { op: string; ty: string; sc: string; vis: boolean; inn: boolean; lines: boolean[] };
 }
 
 const smoothstep = (x: number): number => x * x * (3 - 2 * x);
@@ -72,7 +78,7 @@ export class Blocks {
         ...def,
         el,
         lineEls,
-        state: { op: '0', ty: '', vis: false, inn: false, lines: lineEls.map(() => false) },
+        state: { op: '0', ty: '', sc: '', vis: false, inn: false, lines: lineEls.map(() => false) },
       });
     }
   }
@@ -85,52 +91,77 @@ export class Blocks {
     this.introDone = true;
   }
 
+  private setVisual(b: Block, vis: number, ty: string, sc = '1'): void {
+    const st = b.state;
+    const op = vis.toFixed(3);
+    if (st.op !== op) {
+      st.op = op;
+      b.el.style.opacity = op;
+    }
+    const visible = vis > 0.002;
+    if (st.vis !== visible) {
+      st.vis = visible;
+      b.el.style.visibility = visible ? 'visible' : 'hidden';
+      b.el.classList.toggle('on', visible);
+    }
+    if (ty && st.ty !== ty) {
+      st.ty = ty;
+      b.el.style.translate = ty;
+    }
+    if (st.sc !== sc) {
+      st.sc = sc;
+      b.el.style.scale = sc;
+    }
+  }
+
+  private setIn(b: Block, want: boolean): void {
+    if (b.state.inn === want) return;
+    b.state.inn = want;
+    b.el.classList.toggle('in', want && !b.lines);
+  }
+
   update(pc: number, tl: Timeline): void {
     for (const b of this.blocks) {
       const s = tl.seg(b.seg);
       const l = (pc - s.a) / s.length;
+
+      if (b.kind === 'inter') {
+        const p = clamp(l / 0.97, 0, 1);
+        const last = b.id === 'E';
+        const m = last ? smooth(p, 0.3, 0.56) : 0; // E: the fly-up towards the pick heading
+        const vis = smooth(p, 0, 0.16) * (1 - (last ? smooth(p, 0.5, 0.62) : smooth(p, 0.8, 0.98)));
+        const y =
+          (1 - smooth(p, 0.08, 0.3)) * 26 -
+          (last ? m * window.innerHeight * 0.37 : smooth(p, 0.8, 0.98) * 26);
+        this.setVisual(b, vis, `0 ${y.toFixed(1)}px`, (1 - m * 0.66).toFixed(3));
+        this.setIn(b, vis > 0.02 && l > 0 && l < 1);
+        continue;
+      }
+
       let kin = ramp(l, b.a, b.a + b.ri);
       const ko = ramp(l, b.z, b.z + b.ro);
       if (b.intro && !this.introDone) kin = 0;
-
       const vis = smoothstep(kin) * (1 - smoothstep(ko));
-      const op = vis.toFixed(3);
-      const st = b.state;
-      if (st.op !== op) {
-        st.op = op;
-        b.el.style.opacity = op;
-      }
-      const visible = vis > 0.002;
-      if (st.vis !== visible) {
-        st.vis = visible;
-        b.el.style.visibility = visible ? 'visible' : 'hidden';
-        b.el.classList.toggle('on', visible);
-      }
 
-      // Plates and captions drift up slowly through their life; room panels stay still.
-      if (b.kind === 'plate' || b.kind === 'inter') {
+      // Plates drift up slowly through their life; room panels and the pick heading stay still.
+      let ty = '';
+      if (b.kind === 'plate') {
         const dr = Math.min(1, Math.max(0, (l - b.a) / Math.max(0.01, b.z + b.ro - b.a)));
-        const ty = `0 ${((0.5 - dr) * (this.phone ? 36 : 70)).toFixed(1)}px`;
-        if (st.ty !== ty) {
-          st.ty = ty;
-          b.el.style.translate = ty;
-        }
+        ty = `0 ${((0.5 - dr) * (this.phone ? 36 : 70)).toFixed(1)}px`;
       }
+      this.setVisual(b, vis, ty);
 
-      const want = kin > 0.04 && ko < (b.kind === 'inter' ? 0.5 : 0.35);
-      if (st.inn !== want) {
-        st.inn = want;
-        b.el.classList.toggle('in', want && !b.lines);
-      }
+      const want = kin > 0.04 && ko < 0.35;
+      this.setIn(b, want);
 
       if (b.lines) {
         b.lines.forEach((start, i) => {
           const on = want && l >= start;
-          if (st.lines[i] === on) return;
+          if (b.state.lines[i] === on) return;
           const line = b.lineEls[i];
-          if (st.lines[i] && !on) line.classList.add('gone');
+          if (b.state.lines[i] && !on) line.classList.add('gone');
           else if (on) line.classList.remove('gone');
-          st.lines[i] = on;
+          b.state.lines[i] = on;
           line.classList.toggle('in', on);
         });
       }

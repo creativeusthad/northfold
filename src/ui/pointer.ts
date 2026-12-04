@@ -31,6 +31,11 @@ export class Pointer {
     });
   }
 
+  /** Eased pointer position, -1..1 on each axis (0 when the device has no fine pointer). */
+  get pos(): { x: number; y: number } {
+    return { x: this.x, y: this.y };
+  }
+
   tick(): void {
     if (!this.enabled) return;
     this.x += (this.tx - this.x) * 0.06;
@@ -41,7 +46,5 @@ export class Pointer {
     const s = this.root.style;
     s.setProperty('--hx', this.x.toFixed(3));
     s.setProperty('--hy', this.y.toFixed(3));
-    s.setProperty('--lx', (-this.x * 1.4).toFixed(2));
-    s.setProperty('--ly', (-this.y * 1.4).toFixed(2));
   }
 }
