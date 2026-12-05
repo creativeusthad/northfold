@@ -2029,12 +2029,12 @@ html.on-ivory #hdr {
   text-shadow: none;
 }
 
-html.on-ivory #hdr .brand,
-html.on-ivory #hdr .snd {
+html.iv-l #hdr .brand,
+html.iv-r #hdr .snd {
   color: var(--ink);
 }
 
-html.on-ivory #hdr .snd {
+html.iv-r #hdr .snd {
   box-shadow: inset 0 0 0 1px rgb(22 17 14 / 0.3);
 }
 

@@ -52,6 +52,8 @@ export class After {
   private m = { vh: 0, doc: 0, casesTop: 0, casesH: 0, B: 0, faqBottom: 0, stick: 0 };
   private memo = new WeakMap<HTMLElement, Map<string, string>>();
   private lastY = -1;
+  private brandRight = 0;
+  private sndRight = 0;
 
   constructor(store: FrameStore, drawer: StartDrawer) {
     const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -149,6 +151,8 @@ export class After {
       faqBottom: absTop(this.faqHold) + faqH,
       stick: parseFloat(getComputedStyle(this.cards[0] ?? this.cases).top) || 0,
     };
+    this.brandRight = document.querySelector('#hdr .brand')?.getBoundingClientRect().right ?? 0;
+    this.sndRight = document.getElementById('snd')?.getBoundingClientRect().right ?? 0;
     this.lastY = -1;
   }
 
@@ -242,8 +246,16 @@ export class After {
       return r.top <= hy && r.bottom >= hy;
     };
     const footTop = this.footer.getBoundingClientRect().top;
-    const ivory = (over(this.cases) && e < 0.5) || (over(this.faqHold) && footTop > hy);
-    this.root.classList.toggle('on-ivory', ivory);
+    // During the belt the cream cases still cover the left of the header while the dark contact
+    // already covers the right, so the brand and the sound button switch separately.
+    const edge = (1 - e) * window.innerWidth;
+    const onCases = over(this.cases);
+    const onFaq = over(this.faqHold) && footTop > hy;
+    const left = onFaq || (onCases && edge > this.brandRight);
+    const right = onFaq || (onCases && edge > this.sndRight);
+    this.root.classList.toggle('on-ivory', left || right);
+    this.root.classList.toggle('iv-l', left);
+    this.root.classList.toggle('iv-r', right);
     this.root.classList.toggle('dock-foot', footTop < vh - 120);
     return cover;
   }
