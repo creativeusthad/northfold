@@ -19,7 +19,8 @@
     ],
     "enterSound": "Enter with sound",
     "enterQuiet": "Enter quietly",
-    "label": "Loading"
+    "label": "Loading",
+    "motion": "Tilt your phone to look around. When it asks for motion, tap Allow."
   },
   "header": {
     "cta": "Start a project",
@@ -85,7 +86,8 @@
       ],
       "lede": "Reels, ads and brand films, scripted, shot and edited in-house for every feed.",
       "act": "Drag to spin · click to watch",
-      "more": "How we make content"
+      "more": "How we make content",
+      "actPhone": "Swipe to spin · tap to watch"
     },
     "web": {
       "title": [
@@ -94,7 +96,8 @@
       ],
       "lede": "Websites and apps that explain you in seconds and turn visitors into enquiries.",
       "act": "Drag to switch · tap to open",
-      "more": "How we build sites"
+      "more": "How we build sites",
+      "actPhone": "Swipe to switch · tap to open"
     },
     "print": {
       "title": [

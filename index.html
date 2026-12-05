@@ -6,6 +6,29 @@
       name="viewport"
       content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"
     />
+    <script>
+      /* Upright tablets wider than 820 px (iPad Pro, large Android tablets) get the phone layout
+         at 820 px wide, as in the reference. */
+      (function () {
+        var vm = document.querySelector('meta[name="viewport"]');
+        var base = vm && vm.getAttribute('content');
+        function fit() {
+          if (!vm || !base) return;
+          var touch =
+            (navigator.maxTouchPoints || 0) > 0 && matchMedia('(pointer: coarse)').matches;
+          var sw = Math.min(screen.width, screen.height);
+          var sh = Math.max(screen.width, screen.height);
+          var upright = matchMedia('(orientation: portrait)').matches;
+          var want =
+            touch && upright && sw > 820 && sw <= 1100 && sh >= 1000
+              ? 'width=820, viewport-fit=cover'
+              : base;
+          if (vm.getAttribute('content') !== want) vm.setAttribute('content', want);
+        }
+        fit();
+        addEventListener('resize', fit);
+      })();
+    </script>
     <title>{{ meta.title }}</title>
     <meta name="description" content="{{ meta.description }}" />
     <meta name="theme-color" content="#16110e" />
@@ -56,6 +79,7 @@
         <button type="button" class="ldr-b ldr-no" data-enter="quiet">
           {{ loader.enterQuiet }}
         </button>
+        <p class="ldr-mn" hidden>{{ loader.motion }}</p>
       </div>
       <i class="ldr-bar" aria-hidden="true"><b></b></i>
     </div>
@@ -78,7 +102,12 @@
         <span><b>{{ brand.name }}</b> <small>{{ brand.tag }}</small></span>
       </a>
       <button type="button" id="snd" class="snd" aria-pressed="false">
-        <i aria-hidden="true"></i><span>{{ header.soundOff }}</span>
+        <i aria-hidden="true"></i
+        ><svg class="spk" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+          <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+          <path class="m" d="M16 9.5l5 5M21 9.5l-5 5" /></svg
+        ><span>{{ header.soundOff }}</span>
       </button>
       <button type="button" class="pill pri hdr-cta" data-start="">
         {{ header.cta }} <i aria-hidden="true">↗</i>
@@ -146,7 +175,10 @@
           <div class="glass">
             <h2 id="room-video" class="d1 panel" data-words>{{ rooms.video.title | headline }}</h2>
             <p class="lede fd" style="--fi: 0">{{ rooms.video.lede }}</p>
-            <p class="act fd" style="--fi: 1">{{ rooms.video.act }}</p>
+            <p class="act fd" style="--fi: 1">
+              <span class="on-dk">{{ rooms.video.act }}</span
+              ><span class="on-ph">{{ rooms.video.actPhone }}</span>
+            </p>
             <div class="row fd" style="--fi: 2">
               <button type="button" class="pill ghost big" data-svc="video">
                 {{ rooms.video.more }} <i aria-hidden="true">↗</i>
@@ -164,7 +196,10 @@
           <div class="glass">
             <h2 id="room-web" class="d1 panel" data-words>{{ rooms.web.title | headline }}</h2>
             <p class="lede fd" style="--fi: 0">{{ rooms.web.lede }}</p>
-            <p class="act fd" style="--fi: 1">{{ rooms.web.act }}</p>
+            <p class="act fd" style="--fi: 1">
+              <span class="on-dk">{{ rooms.web.act }}</span
+              ><span class="on-ph">{{ rooms.web.actPhone }}</span>
+            </p>
             <div class="row fd" style="--fi: 2">
               <button type="button" class="pill ghost big" data-svc="web">
                 {{ rooms.web.more }} <i aria-hidden="true">↗</i>

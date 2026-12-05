@@ -155,7 +155,9 @@ export class Brand {
     const wOn = on && this.pop > 0.001 && this.swal < 0.999;
     vis(this.wins, wOn);
     const hx = c.portrait ? c.vw / 2 : c.vw * 0.785;
-    const hy = c.portrait ? c.bottom - 46 : Math.min(c.vh - 70, c.vh * 0.7 + 84);
+    const hy = c.portrait
+      ? c.sheet - (this.hint.el.offsetHeight || 32) - 10
+      : Math.min(c.vh - 70, c.vh * 0.7 + 84);
     this.hint.set(
       wOn && this.pop > 0.95 && this.swal < 0.01 && this.big < 0.01 && !this.touched,
       hx,
@@ -167,7 +169,7 @@ export class Brand {
       if (c.portrait) {
         const hs = this.cards.map((w) => w.offsetHeight || 110);
         const gap = 8;
-        const avail = c.bottom - 58 - c.top;
+        const avail = c.sheet - 58 - c.top;
         const sc = Math.min(1, (avail - gap * (hs.length - 1)) / hs.reduce((a, b) => a + b, 0));
         let yy = c.top;
         stack = {

@@ -62,8 +62,10 @@ export class Blocks {
   private blocks: Block[] = [];
   private introDone = false;
   private phone = false;
+  private root: HTMLElement;
 
   constructor(root: HTMLElement) {
+    this.root = root;
     for (const def of DEFS) {
       const el = root.querySelector<HTMLElement>(`[data-block="${def.id}"]`);
       if (!el) continue;
@@ -83,6 +85,36 @@ export class Blocks {
 
   setPhone(phone: boolean): void {
     this.phone = phone;
+    if (!phone) return;
+    const fit = () => this.fitPanelTitles();
+    void document.fonts.ready.then(fit);
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = window.setTimeout(fit, 150);
+    });
+  }
+
+  /**
+   * Phones, as in the reference: each room panel's headline is set as large as it can be
+   * (11.5% of the width, 6.2% of the height) while every line still fits on one line.
+   */
+  private fitPanelTitles(): void {
+    const maxS = Math.min(window.innerWidth * 0.115, window.innerHeight * 0.062);
+    this.root.querySelectorAll<HTMLElement>('.tx.ch .d1.panel').forEach((h) => {
+      h.style.fontSize = `${maxS.toFixed(2)}px`;
+      h.style.whiteSpace = 'nowrap';
+      const avail = (h.clientWidth || window.innerWidth - 72) * 0.98;
+      let widest = 0;
+      h.querySelectorAll<HTMLElement>('.ln').forEach((ln) => {
+        const r = document.createRange();
+        r.selectNodeContents(ln);
+        widest = Math.max(widest, r.getBoundingClientRect().width);
+      });
+      h.style.whiteSpace = '';
+      const fs = widest > avail ? Math.max(24, (maxS * avail) / widest) : maxS;
+      h.style.fontSize = `${fs.toFixed(2)}px`;
+    });
   }
 
   startIntro(): void {

@@ -1,6 +1,10 @@
 /**
  * Pointer tilt: --hx / --hy follow the pointer (-1..1, eased); --lx / --ly offset the orange
  * edge glow of headlines the opposite way, like light catching raised letters.
+ *
+ * On phones and tablets the phone's tilt takes the pointer's place, as in the reference: the
+ * resting angle slowly follows the way the phone is held, and 12 degrees either way is the full
+ * range. iPhones ask for motion access on the first tap (the Enter button).
  */
 export class Pointer {
   private tx = 0;
@@ -15,8 +19,13 @@ export class Pointer {
     this.root = root;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.enabled = fine && !reduced;
+    const touch =
+      window.matchMedia('(max-width: 820px)').matches ||
+      window.matchMedia('(pointer: coarse)').matches;
+    this.enabled = (fine || touch) && !reduced;
     if (!this.enabled) return;
+    if (touch) this.tilt();
+    if (!fine) return;
     window.addEventListener(
       'pointermove',
       (e) => {
@@ -31,12 +40,56 @@ export class Pointer {
     });
   }
 
-  /** The pointer as it is now, -1..1 on each axis (0 when the device has no fine pointer). */
+  private tilt(): void {
+    let b0: number | null = null;
+    let g0 = 0;
+    const lim = (v: number) => Math.min(1, Math.max(-1, v));
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      if (b0 == null) {
+        b0 = e.beta;
+        g0 = e.gamma;
+      }
+      b0 += (e.beta - b0) * 0.006;
+      g0 += (e.gamma - g0) * 0.006;
+      this.tx = lim((e.gamma - g0) / 12);
+      this.ty = lim((e.beta - b0) / 12);
+    });
+    let asked = false;
+    const ask = () => {
+      if (asked) return;
+      asked = true;
+      const D = window.DeviceOrientationEvent as unknown as
+        { requestPermission?: () => Promise<string> } | undefined;
+      if (typeof D?.requestPermission !== 'function') return;
+      D.requestPermission()
+        .then((r) => {
+          if (r !== 'granted') asked = false;
+        })
+        .catch(() => {
+          asked = false;
+        });
+    };
+    window.addEventListener('click', ask, { capture: true });
+    window.addEventListener('touchend', ask, { passive: true });
+  }
+
+  /** True on iPhones and iPads that ask before sharing the phone's tilt. */
+  static asksForMotion(): boolean {
+    const ios =
+      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const D = window.DeviceOrientationEvent as unknown as
+      { requestPermission?: unknown } | undefined;
+    return ios && typeof D?.requestPermission === 'function';
+  }
+
+  /** The pointer as it is now, -1..1 on each axis (or the phone's tilt). */
   get raw(): { x: number; y: number } {
     return { x: this.tx, y: this.ty };
   }
 
-  /** Eased pointer position, -1..1 on each axis (0 when the device has no fine pointer). */
+  /** Eased pointer position, -1..1 on each axis (or the phone's tilt). */
   get pos(): { x: number; y: number } {
     return { x: this.x, y: this.y };
   }

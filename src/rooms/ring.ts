@@ -130,7 +130,7 @@ export class Ring {
     this.portrait = c.portrait;
     if (c.portrait) {
       st(this.el, 'top', `${c.top}px`);
-      st(this.el, 'height', `${Math.max(120, c.bottom - c.top)}px`);
+      st(this.el, 'height', `${Math.max(120, c.bottom - c.top - 10)}px`);
     }
     this.e = clamp(this.e + (want ? c.dt / 1.2 : -c.dt / 0.5), 0, 1);
     const visible = this.e > 0.001;

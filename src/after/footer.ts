@@ -85,7 +85,7 @@ export class FooterTiles {
     // Tile size: a fair pile, not a row from wall to wall.
     // Tile size as in the reference (W / 6.6, at most half the pit), held so a long word still
     // lands as a pile rather than off the edges.
-    this.S = Math.max(56, Math.min(this.W / 6.6, this.H * 0.5, 300, this.W / (n * 0.8)));
+    this.S = Math.max(60, Math.min(this.W / 6.6, this.H * 0.5, 300, this.W / (n * 0.8)));
     const S = this.S;
     const th = 400;
     this.walls = [

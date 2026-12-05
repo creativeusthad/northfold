@@ -3,6 +3,8 @@
  * fills orange left to right, a counter climbs, then "Enter with sound" / "Enter quietly" appear.
  * Resolves with the visitor's sound choice and fades out over one second.
  */
+import { Pointer } from './pointer';
+
 export type EnterChoice = 'sound' | 'quiet';
 
 export class Loader {
@@ -58,6 +60,11 @@ export class Loader {
     if (this.shown < 1) await new Promise<void>((r) => (this.readyResolve = r));
     this.el.classList.add('ready');
     const go = this.el.querySelector('.ldr-go') as HTMLElement;
+    // iPhones: say that the phone will ask for motion (tilt-to-look) after the tap.
+    const note = go.querySelector<HTMLElement>('.ldr-mn');
+    if (note && window.matchMedia('(max-width: 820px)').matches && Pointer.asksForMotion()) {
+      note.hidden = false;
+    }
     go.classList.add('on');
     const first = go.querySelector<HTMLButtonElement>('button');
     first?.focus({ preventScroll: true });

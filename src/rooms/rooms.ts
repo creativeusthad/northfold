@@ -29,9 +29,10 @@ export interface RoomCtx {
   view: View | null;
   /** A screen in the current render, in css px, or null. */
   quad(key: string): Quad | null;
-  /** Phones: the free band between the header and the room panel. */
+  /** Phones: the band room pieces use (top to "mid"), and the top of the room panel. */
   top: number;
   bottom: number;
+  sheet: number;
 }
 
 export interface RoomFrame {
@@ -55,7 +56,7 @@ export class Rooms {
   private quads: Quads;
   private portrait: boolean;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private band = { seg: '', at: 0, top: 96, bottom: 400 };
+  private band = { seg: '', at: 0, sheet: 600 };
   private lastLook = '';
   private lastRoom = '';
 
@@ -71,28 +72,34 @@ export class Rooms {
     this.print = new Print(this.work);
   }
 
-  /** Phones: the band above the current room's panel (measured twice a second, it moves in). */
-  private freeBand(seg: Seg, now: number): { top: number; bottom: number } {
+  /**
+   * Phones, as in the reference: room pieces live in a band from 114 px down to 56% of the way
+   * between the header and the bottom of the screen ("mid"); hints and stacks stop above the
+   * room panel ("sheet", measured a few times a second as the panel moves in).
+   */
+  private freeBand(seg: Seg, now: number): { top: number; bottom: number; sheet: number } {
     const b = this.band;
-    if (b.seg !== seg.id || now - b.at > 500) {
+    const vh = window.innerHeight;
+    if (b.seg !== seg.id || now - b.at > 300) {
       b.seg = seg.id;
       b.at = now;
-      b.top = Math.max(
-        84,
-        (document.getElementById('hdr')?.getBoundingClientRect().bottom ?? 64) + 20,
-      );
-      const panel = document.querySelector<HTMLElement>(`#copy [data-block="${seg.id}"] .glass`);
-      const r = panel?.getBoundingClientRect();
-      b.bottom = r && r.height > 0 ? r.top - 10 : window.innerHeight * 0.52;
+      let y = vh - 190;
+      document.querySelectorAll<HTMLElement>('#copy .tx.ch').forEach((el) => {
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || Number(cs.opacity) <= 0.3) return;
+        const r = el.getBoundingClientRect();
+        if (r.height > 20 && r.top < vh) y = Math.min(y, r.top);
+      });
+      b.sheet = y;
     }
-    return { top: b.top, bottom: b.bottom };
+    return { top: 114, bottom: 66 + (vh - 66) * 0.56 - 9, sheet: b.sheet };
   }
 
   update(f: RoomFrame): void {
     const { seg, t, view } = f;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const band = this.portrait ? this.freeBand(seg, f.now) : { top: 0, bottom: vh };
+    const band = this.portrait ? this.freeBand(seg, f.now) : { top: 0, bottom: vh, sheet: vh };
     const quad = (key: string): Quad | null => {
       if (!view) return null;
       const q = this.quads.get(view.scene, key, this.store.tier, view.index);
@@ -113,6 +120,7 @@ export class Rooms {
       quad,
       top: band.top,
       bottom: band.bottom,
+      sheet: band.sheet,
     };
 
     // The room pieces drift with the camera's look-around, like the reference.

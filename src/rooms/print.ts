@@ -63,7 +63,7 @@ export class Print {
     this.hint.set(
       show && this.k > 0.95 && !this.touched,
       c.portrait ? c.vw / 2 : c.vw * 0.72,
-      c.portrait ? c.bottom - 46 : c.vh * 0.1,
+      c.portrait ? c.sheet - (this.hint.el.offsetHeight || 32) - 10 : c.vh * 0.1,
     );
     if (!show) return;
 
@@ -81,8 +81,8 @@ export class Print {
       const ks = this.cards.slice(0, 3);
       const hs = ks.map((w) => w.offsetHeight || 130);
       const gap = 8;
-      const avail = c.bottom - 58 - c.top;
-      const sc = Math.min(0.86, (avail - gap * 2) / hs.reduce((a, b) => a + b, 0));
+      const avail = c.sheet - 54 - c.top;
+      const sc = Math.min(0.92, (avail - gap * 2) / hs.reduce((a, b) => a + b, 0));
       let yy = c.top;
       stack = {
         sc,

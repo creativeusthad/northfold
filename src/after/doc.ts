@@ -5,7 +5,7 @@
  * What it moves, as in the reference:
  * - the pick board fades back and shrinks a little as the page covers it;
  * - case study cards stack (each one shrinks and darkens as the next one lands on it);
- * - on wide screens a "belt": once the last case is in, the cases slide out to the left and the
+ * - a "belt": once the last case is in, the cases slide out to the left and the
  *   contact section slides in from the right, while the page holds still;
  * - the questions hold still at the bottom while the footer rises over them;
  * - the header turns dark over the light sections, and the "Talk to us" corner shows once the
@@ -46,7 +46,6 @@ export class After {
   private faqHold: HTMLElement;
   private footer: HTMLElement;
   private dock: HTMLElement;
-  private wide = window.matchMedia('(min-width: 821px)');
   private calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   private belt = false;
   private m = { vh: 0, doc: 0, casesTop: 0, casesH: 0, B: 0, faqBottom: 0, stick: 0 };
@@ -77,7 +76,6 @@ export class After {
 
     this.measure = this.measure.bind(this);
     window.addEventListener('resize', this.measure);
-    this.wide.addEventListener('change', this.measure);
     this.calm.addEventListener('change', this.measure);
     void document.fonts.ready.then(this.measure);
     const ro = new ResizeObserver(() => this.measure());
@@ -126,7 +124,8 @@ export class After {
 
   private measure(): void {
     const vh = window.innerHeight;
-    const belt = this.wide.matches && !this.calm.matches;
+    // The reference runs the belt on phones too.
+    const belt = !this.calm.matches;
     if (belt !== this.belt) {
       this.belt = belt;
       this.root.classList.toggle('belt', belt);

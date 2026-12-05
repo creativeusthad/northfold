@@ -18,9 +18,11 @@ import { Blocks } from './blocks';
 
 /* Which transition each chapter change uses (matched to the reference). */
 const MODES: Record<string, FxMode> = { A: 0, B: 1, C: 2, D: 3, E: 4 };
-/* How far the camera looks towards the pointer, in css px. */
+/* How far the camera looks towards the pointer, in css px (phones: 3% across, 1.2% down). */
 const LOOK_X = 20;
 const LOOK_Y = 10;
+const lookX = (phone: boolean) => (phone ? window.innerWidth * 0.03 : LOOK_X);
+const lookY = (phone: boolean) => (phone ? window.innerHeight * 0.012 : LOOK_Y);
 
 export class Walk {
   readonly timeline: Timeline;
@@ -221,7 +223,8 @@ export class Walk {
     const l = this.timeline.local(this.pc, s);
 
     const { x, y } = this.pointer.pos;
-    const look: Look = { x: -x * LOOK_X, y: -y * LOOK_Y };
+    const phone = this.store.tier === 'v';
+    const look: Look = { x: -x * lookX(phone), y: -y * lookY(phone) };
     // Once the page below covers the walk, the film and the room pieces rest.
     if (!this.covered) {
       this.film.draw(this.stage(s, l, look), look);
