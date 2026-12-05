@@ -21,6 +21,10 @@ All visible copy lives in `content/en.json`. Headlines are lists of lines; wrap 
 
 ## Frames
 
+The rooms use free stock footage from Pexels (no attribution required), cut with `tools/cut-frames.sh`: arrival = 15201563 (hotel corridor, 49.8-63.1 s), brand = 9583764 (living room), video = 7820463 (reception check-in), web = 7820504 (reception), print = 8486621 (lounge reader). The clips stay in the project folder, outside the repository. These scenes have no screens, so `quads.json` is empty and the room pieces start from the middle of the screen; `tools/placeholders.py` would overwrite them with the old numbered stand-ins.
+
+### Earlier stand-ins
+
 Each scene lives in `public/rooms/<scene>/<tier>/NNN.webp`, described by `public/rooms/manifest.json`.
 
 | Tier | Size                 | Use                                     |

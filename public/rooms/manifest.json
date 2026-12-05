@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "standIn": true,
+  "standIn": false,
   "scenes": {
     "arrival": {
       "label": "ARRIVAL",
@@ -102,5 +102,12 @@
         }
       }
     }
+  },
+  "sources": {
+    "arrival": "Pexels 15201563 (hotel corridor), 49.8-63.1 s",
+    "brand": "Pexels 9583764 (living room)",
+    "video": "Pexels 7820463 (reception check-in)",
+    "web": "Pexels 7820504 (reception)",
+    "print": "Pexels 8486621 (lounge reader)"
   }
 }
