@@ -5,6 +5,7 @@
   public/media/sites/<id>.webp          1440 x 900 desktop page for the web room
   public/media/sites/<id>-m.webp        390 x 844 phone page
   public/media/brand/page-1.webp ...    1280 x 720 brand book pages for the brand room window
+  public/media/cases/<id>-<n>.webp      1600 x 1000 case study images (one per tab)
   content/media.json                    the list of media files the rooms load (real work replaces it)
 
 Every image says STAND-IN, so none can be mistaken for finished work.
@@ -288,8 +289,45 @@ def make_brand() -> list[str]:
     return pages
 
 
+CASE_TONES = {
+    'halden': ((236, 226, 212), (176, 112, 70), (48, 30, 20)),
+    'saffa': ((24, 86, 92), (8, 40, 48), (232, 244, 240)),
+    'monsoon': ((255, 196, 170), (214, 74, 92), (40, 16, 22)),
+}
+
+
+def make_cases() -> list[dict]:
+    folder = os.path.join(OUT, 'cases')
+    os.makedirs(folder, exist_ok=True)
+    out = []
+    for item in CONTENT['cases']['items']:
+        top, bottom, ink = CASE_TONES.get(item['id'], ((60, 50, 40), (20, 16, 12), IVORY))
+        files = []
+        for n, tab in enumerate(item['tabs']):
+            w, h = 1600, 1000
+            img = gradient(w, h, top, bottom, 0.5 + n * 0.4)
+            glow(img, w * (0.25 + 0.25 * n), h * 0.3, w * 0.35, (255, 220, 190), 60)
+            d = ImageDraw.Draw(img, 'RGBA')
+            d.rounded_rectangle([w * 0.56, h * 0.18, w * 0.9, h * 0.82], radius=28, fill=(*ink, 30), outline=(*ink, 90), width=3)
+            d.text((80, h - 300), item['name'], font=F('serif', 120), fill=ink)
+            d.text((84, h - 160), tab, font=F('sans', 56, 600), fill=(*ORANGE, 255))
+            stand_in_tag(d, 60, 54, f'STAND-IN · {item["name"].upper()} · {tab.upper()}', 1.6)
+            name = f"{item['id']}-{n + 1}.webp"
+            img.save(os.path.join(folder, name), quality=80, method=5)
+            files.append(f'/media/cases/{name}')
+        out.append({'id': item['id'], 'images': files})
+        print('case', item['id'])
+    return out
+
+
 def main() -> None:
-    media = {'standIn': True, 'reels': make_reels(), 'sites': make_sites(), 'brand': make_brand()}
+    media = {
+        'standIn': True,
+        'reels': make_reels(),
+        'sites': make_sites(),
+        'brand': make_brand(),
+        'cases': make_cases(),
+    }
     with open(os.path.join(ROOT, 'content', 'media.json'), 'w') as f:
         json.dump(media, f, indent=2)
         f.write('\n')

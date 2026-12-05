@@ -113,7 +113,7 @@ export class WorkDialog {
     });
     dlg.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
-      if (t === dlg || t.closest('[data-go]')) dlg.close();
+      if (t === dlg || t.closest('[data-go], [data-start]')) dlg.close();
     });
     dlg.addEventListener('close', () => {
       const v = dlg.querySelector('video');
@@ -143,7 +143,7 @@ export class WorkDialog {
       <h2 class="xp-h">${inline(it.title)}</h2>
       <p class="xp-q">${inline(it.quote)}</p>
       <p class="xp-b">${inline(it.body)}</p>
-      <div class="row"><a class="pill pri big" href="#contact" data-go="contact">${L.want} <i aria-hidden="true">↗</i></a></div>
+      <div class="row"><button type="button" class="pill pri big" data-start="${this.kind === 'reels' ? 'video' : 'web'}">${L.want} <i aria-hidden="true">↗</i></button></div>
       <p class="mono xp-n">${String(this.at + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}</p>`;
     const v = m.querySelector('video');
     if (v) {

@@ -48,8 +48,6 @@ const DEFS: BlockDef[] = [
   { id: 'D', seg: 'D', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
   { id: 'print', seg: 'print', a: -0.06, z: 1.06, ri: 0.1, ro: 0.09, kind: 'still' },
   { id: 'E', seg: 'E', a: 0, z: 1, ri: 0, ro: 0, kind: 'inter' },
-  // The pick heading fades in during the second half of transition E (52% to 78%) and stays.
-  { id: 'pull', seg: 'E', a: 0.52 * 0.97, z: 99, ri: 0.26 * 0.97, ro: 0.1, kind: 'still' },
 ];
 
 interface Block extends BlockDef {

@@ -80,9 +80,9 @@
       <button type="button" id="snd" class="snd" aria-pressed="false">
         <i aria-hidden="true"></i><span>{{ header.soundOff }}</span>
       </button>
-      <a class="pill pri hdr-cta" href="#contact" data-go="contact"
-        >{{ header.cta }} <i aria-hidden="true">↗</i></a
-      >
+      <button type="button" class="pill pri hdr-cta" data-start="">
+        {{ header.cta }} <i aria-hidden="true">↗</i>
+      </button>
     </header>
 
     <!-- The stage: the film canvas, fixed behind everything during the walk. -->
@@ -102,9 +102,9 @@
           <h1 id="hero-title" class="d1" data-words>{{ hero.title | headline }}</h1>
           <p class="lede fd" style="--fi: 0">{{ hero.lede }}</p>
           <div class="row fd" style="--fi: 1">
-            <a class="pill pri big" href="#contact" data-go="contact"
-              >{{ hero.cta }} <i aria-hidden="true">↗</i></a
-            >
+            <button type="button" class="pill pri big" data-start="">
+              {{ hero.cta }} <i aria-hidden="true">↗</i>
+            </button>
           </div>
           <p class="small fd" style="--fi: 2">{{ hero.small }}</p>
           <div class="scroll-cue" aria-hidden="true"><span>{{ hero.scroll }}</span><i></i></div>
@@ -193,27 +193,402 @@
         <section class="tx inter" data-block="E">
           <h2 class="ih" data-words>{{ inter.E.line | inline }}</h2>
         </section>
-
-        <section class="tx road" data-block="pull" aria-labelledby="pick-title">
-          <p class="kk">{{ pick.kicker }}</p>
-          <h2 id="pick-title" class="d1 panel" data-words>{{ pick.title | headline }}</h2>
-          <p class="lede fd" style="--fi: 0">{{ pick.lead }}</p>
-          <p class="act fd" style="--fi: 1">{{ pick.pending }}</p>
-        </section>
       </div>
+
+      <!-- The pick board: fades in at the end of the walk, stays until the page below covers it. -->
+      <section id="pick" aria-labelledby="pick-title">
+        <div class="pk-in">
+          <header class="pk-head">
+            <div>
+              <p class="mono pk-kk">{{ pick.kicker }}</p>
+              <h2 id="pick-title" class="pk-h">{{ pick.title | headline }}</h2>
+            </div>
+            <div class="pk-side">
+              <p class="pk-lede">{{ pick.lead }}</p>
+              <button type="button" class="pk-all mono">
+                <span class="pk-all-t" data-all="{{ pick.all }}" data-none="{{ pick.none }}"
+                  >{{ pick.all }}</span
+                >
+              </button>
+            </div>
+          </header>
+          <ol class="pk-row">
+            {{#each pick.cards}}
+            <li class="pk-cell" data-i="{{ @i }}">
+              <button
+                type="button"
+                class="pk-card"
+                aria-pressed="false"
+                aria-label="{{ this.q }} → {{ this.fix }}"
+              >
+                <span class="pk-ph">
+                  <img class="pk-i0" alt="" data-scene="{{ this.scene }}" draggable="false" />
+                  <i class="pk-scrim" aria-hidden="true"></i>
+                  <i class="pk-rip" aria-hidden="true"></i>
+                  <span class="pk-q"><span class="pk-qt">{{ this.q }}</span></span>
+                </span>
+                <span class="pk-tx">
+                  <span class="pk-a"
+                    ><b class="pk-fix">{{ this.fix }}</b
+                    ><span class="pk-out">{{ this.out }}</span></span
+                  >
+                </span>
+                <i class="pk-t" aria-hidden="true"
+                  ><svg viewBox="0 0 20 20">
+                    <path class="pk-pl" d="M10 4v12M4 10h12" />
+                    <path class="pk-ck" d="M4.5 10.5l3.6 3.6 7.4-8" /></svg
+                ></i>
+              </button>
+              <span class="pk-rl" aria-hidden="true"
+                ><i class="pk-seg"><b></b></i><i class="pk-node"></i
+              ></span>
+            </li>
+            {{/each}}
+            <li class="pk-cell pk-you" data-i="4">
+              <div class="pk-card pk-ycard">
+                <span class="pk-ph"
+                  ><img class="pk-i0" alt="" data-scene="arrival" draggable="false"
+                /></span>
+                <span class="pk-tx pk-ytx">
+                  <span class="pk-yh"
+                    ><b class="pk-yb">{{ pick.you }}</b
+                    ><small class="mono">{{ pick.youSub }}</small></span
+                  >
+                  <span class="pk-mid">
+                    <span class="pk-yempty">{{ pick.empty }}</span>
+                    <ol class="pk-plan" aria-label="{{ pick.plan }}">
+                      {{#each pick.cards}}
+                      <li data-i="{{ @i }}">
+                        <b class="mono">{{ @n }}</b><span>{{ this.fix }}</span>
+                      </li>
+                      {{/each}}
+                    </ol>
+                  </span>
+                  <span class="pk-risk">{{ pick.risk }}</span>
+                  <button type="button" class="pill pri big pk-go">
+                    {{ pick.go }} <i aria-hidden="true">↗</i>
+                  </button>
+                </span>
+              </div>
+              <span class="pk-rl" aria-hidden="true"><i class="pk-node"></i></span>
+            </li>
+          </ol>
+        </div>
+        <p class="pk-more mono" aria-hidden="true">{{ pick.more }}<i></i></p>
+      </section>
 
       <!-- Sets the scroll length of the walk. -->
       <div id="track" aria-hidden="true"></div>
 
-      <!-- After the walk: normal page (case studies, contact, FAQ, footer) in milestone 5. -->
-      <section id="contact" class="after" aria-labelledby="after-title">
-        <p class="kk">{{ after.kicker }}</p>
-        <h2 id="after-title" class="d1 panel" data-words>{{ after.title | headline }}</h2>
-        <p class="note">{{ after.note }}</p>
-      </section>
+      <!-- After the walk: case studies, contact, questions. -->
+      <div id="doc">
+        <div class="cases-hold">
+          <section id="cases" aria-labelledby="cases-title">
+            <div class="cs-head">
+              <p class="kk">{{ cases.kicker }}</p>
+              <h2 id="cases-title" class="d2">{{ cases.title | headline }}</h2>
+              <p class="lede2">{{ cases.lead }}</p>
+              <ol class="cs-idx mono">
+                {{#each cases.items}}
+                <li data-i="{{ @i }}"><b>{{ @n }}</b>{{ this.name }}</li>
+                {{/each}}
+              </ol>
+            </div>
+            <div class="cs-list">
+              {{#each cases.items}}
+              <article
+                class="cs-card cs-{{ this.id }}"
+                data-i="{{ @i }}"
+                aria-labelledby="cs-{{ this.id }}"
+              >
+                <div class="cs-t">
+                  <p class="cs-tag">
+                    <span class="cs-name" id="cs-{{ this.id }}">{{ this.name }}</span
+                    ><span class="cs-sub">{{ this.sub }}</span>
+                  </p>
+                  <h3>{{ this.h | inline }}</h3>
+                  <p class="cs-p">{{ this.p }}</p>
+                  <ul class="cs-b">
+                    {{#each this.b}}
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                      >{{ this }}
+                    </li>
+                    {{/each}}
+                  </ul>
+                  <ul class="cs-c">
+                    {{#each this.chips}}
+                    <li>{{ this }}</li>
+                    {{/each}}
+                  </ul>
+                </div>
+                <div class="cs-v">
+                  <div class="cs-win" data-case="{{ this.id }}">
+                    <div class="cs-bar">
+                      <span class="cs-dots" aria-hidden="true"><b></b><b></b><b></b></span>
+                      <span class="cs-tabs" role="tablist" aria-label="{{ this.name }}">
+                        {{#each this.tabs}}
+                        <button
+                          type="button"
+                          role="tab"
+                          class="cs-tab"
+                          data-t="{{ @i }}"
+                          aria-selected="false"
+                        >
+                          {{ this }}
+                        </button>
+                        {{/each}}
+                      </span>
+                    </div>
+                    <div class="cs-shots"></div>
+                  </div>
+                </div>
+              </article>
+              {{/each}}
+            </div>
+          </section>
+        </div>
+
+        <div class="contact-hold">
+          <section id="contact" aria-labelledby="contact-title">
+            <div class="ct-h">
+              <p class="kk">{{ contact.kicker }}</p>
+              <h2 id="contact-title" class="d2">{{ contact.title | inline }}</h2>
+              <p class="lede2">{{ contact.lead }}</p>
+              <p class="ct-mail">
+                {{ contact.mail }} <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+              </p>
+              <ol class="ct-steps">
+                {{#each contact.steps}}
+                <li>
+                  <b class="mono">{{ @n }}</b
+                  ><span><strong>{{ this.0 }}</strong><small>{{ this.1 }}</small></span>
+                </li>
+                {{/each}}
+              </ol>
+            </div>
+            <form class="ct-form" novalidate aria-labelledby="ct-form-title">
+              <div class="ct-title">
+                <b id="ct-form-title">{{ contact.formTitle }}</b><span>{{ contact.formSub }}</span>
+              </div>
+              <p class="ct-q"><i class="mono">1/3</i>{{ contact.q1 }}</p>
+              <label class="fld9">
+                <span class="mono">{{ contact.website }}</span>
+                <input
+                  name="website"
+                  autocomplete="url"
+                  inputmode="url"
+                  maxlength="300"
+                  placeholder="{{ contact.websitePh }}"
+                />
+              </label>
+              <p class="mono ct-sl">{{ contact.socials }}<small>{{ contact.socialsSub }}</small></p>
+              <div class="ct-add">
+                <input
+                  name="link"
+                  autocomplete="off"
+                  inputmode="url"
+                  placeholder="{{ contact.linkPh }}"
+                  aria-label="{{ contact.socials }}"
+                />
+                <button type="button" class="ct-plus">{{ contact.add }}</button>
+              </div>
+              <div class="ct-plats">
+                {{#each contact.plats}}
+                <button type="button" class="ct-p p-{{ this.0 }}" data-pre="{{ this.0 }}">
+                  <i aria-hidden="true"></i>{{ this.1 }}
+                </button>
+                {{/each}}
+              </div>
+              <ul class="ct-cards" aria-live="polite"></ul>
+              <p class="ct-count mono" hidden></p>
+              <p class="ct-q"><i class="mono">2/3</i>{{ contact.q2 }}</p>
+              <label class="fld9">
+                <span class="mono vh">{{ contact.q2 }}</span>
+                <textarea
+                  name="problem"
+                  rows="2"
+                  maxlength="600"
+                  placeholder="{{ contact.problemPh }}"
+                ></textarea>
+              </label>
+              <p class="ct-q"><i class="mono">3/3</i>{{ contact.q3 }}</p>
+              <div class="ct-two">
+                <label class="fld9"
+                  ><span class="mono">{{ contact.name }}</span
+                  ><input name="name" maxlength="80" autocomplete="name"
+                /></label>
+                <label class="fld9"
+                  ><span class="mono">{{ contact.contact }}</span
+                  ><input name="contact" maxlength="120" autocomplete="email"
+                /></label>
+              </div>
+              <label class="hp" aria-hidden="true"
+                >Company website <input name="company_site" tabindex="-1" autocomplete="off"
+              /></label>
+              <p class="ct-err" role="alert"></p>
+              <p class="ct-free">{{ contact.free }}</p>
+              <div class="ct-send">
+                <button type="submit" class="pill pri big">
+                  {{ contact.send }} <i aria-hidden="true">↗</i>
+                </button>
+              </div>
+              <p class="mono ct-note">{{ contact.note }}</p>
+              <p class="ct-done" role="status" hidden></p>
+              <p class="mono ct-more" aria-hidden="true">{{ contact.more }}<i></i></p>
+            </form>
+          </section>
+        </div>
+
+        <div class="faq-hold">
+          <section id="faq" aria-labelledby="faq-title">
+            <p class="kk">{{ faq.kicker }}</p>
+            <h2 id="faq-title" class="d2">{{ faq.title | inline }}</h2>
+            <div class="qa-list">
+              {{#each faq.items}}
+              <div class="qa" data-i="{{ @i }}">
+                <button type="button" class="qq" aria-expanded="false" aria-controls="qa{{ @i }}">
+                  <b class="mono">{{ @n }}</b><span>{{ this.0 }}</span
+                  ><i class="pl" aria-hidden="true"></i>
+                </button>
+                <div class="qb" id="qa{{ @i }}" role="region">
+                  <div><p>{{ this.1 }}</p></div>
+                </div>
+              </div>
+              {{/each}}
+            </div>
+            <button type="button" class="pill qa-more" hidden>
+              {{ faq.more }} <i aria-hidden="true">+</i>
+            </button>
+          </section>
+        </div>
+      </div>
     </main>
 
-    <div class="m-badge" aria-hidden="true">Milestone 2 · Walk on stand-in frames</div>
+    <footer id="foot">
+      <div class="f-top">
+        <h2 class="f-h">{{ footer.title | inline }}</h2>
+        <button type="button" class="pill pri big f-cta" data-start="">
+          {{ footer.cta }} <i aria-hidden="true">↗</i>
+        </button>
+      </div>
+      <div class="pit" data-word="{{ footer.word }}"></div>
+      <p class="mono f-hint" aria-hidden="true">{{ footer.hint }}</p>
+      <div class="fcols">
+        {{#each footer.cols}}
+        <div>
+          <p class="fch mono">{{ this.h }}</p>
+          {{#each this.links}}
+          <a href="#" data-link="{{ this.1 }}">{{ this.0 }}</a>
+          {{/each}}
+        </div>
+        {{/each}}
+      </div>
+      <nav class="footnav mono" aria-label="{{ footer.mail }}">
+        <a
+          href="mailto:{{ site.email }}"
+          class="roll"
+          data-text="{{ footer.mail }} · {{ site.email }}"
+          >{{ footer.mail }} · {{ site.email }}</a
+        >
+      </nav>
+      <p class="meta mono">{{ footer.meta }}</p>
+    </footer>
+
+    <!-- Start a project: a three-step drawer from the right. -->
+    <dialog id="start" aria-labelledby="start-h">
+      <form class="st" novalidate>
+        <div class="st-top">
+          <p class="mono k"><b aria-hidden="true">●</b> {{ start.k }}</p>
+          <span class="mono prog" data-step="{{ start.step }}"></span>
+          <button type="button" class="x" data-close aria-label="{{ start.close }}">×</button>
+        </div>
+        <section data-s="0">
+          <h2 class="st-h" id="start-h">{{ start.s0 }}</h2>
+          <div class="opts">
+            {{#each start.opts}}
+            <button type="button" class="opt" data-v="{{ this.0 }}">{{ this.1 }}</button>
+            {{/each}}
+          </div>
+        </section>
+        <section data-s="1" hidden>
+          <h2 class="st-h">{{ start.s1 }}</h2>
+          <label class="fld"
+            ><span class="vh">{{ start.s1 }}</span
+            ><textarea
+              name="problem"
+              rows="3"
+              maxlength="600"
+              placeholder="{{ start.problemPh }}"
+            ></textarea>
+          </label>
+          <label class="fld"
+            ><span>{{ start.link }}</span
+            ><input
+              name="link"
+              type="url"
+              inputmode="url"
+              maxlength="200"
+              autocomplete="url"
+              placeholder="https://"
+          /></label>
+          <p class="err" role="alert"></p>
+          <div class="row">
+            <button type="button" class="pill ghost" data-back>{{ start.back }}</button>
+            <button type="button" class="pill pri" data-next>
+              {{ start.next }} <i aria-hidden="true">↗</i>
+            </button>
+          </div>
+        </section>
+        <section data-s="2" hidden>
+          <h2 class="st-h">{{ start.s2 }}</h2>
+          <label class="fld"
+            ><span>{{ start.name }}</span><input name="name" maxlength="80" autocomplete="name"
+          /></label>
+          <label class="fld"
+            ><span>{{ start.contact }}</span
+            ><input name="contact" maxlength="120" autocomplete="email"
+          /></label>
+          <label class="hp" aria-hidden="true"
+            >Company website <input name="company_site" tabindex="-1" autocomplete="off"
+          /></label>
+          <p class="note">{{ start.note }}</p>
+          <p class="err" role="alert"></p>
+          <div class="row">
+            <button type="button" class="pill ghost" data-back>{{ start.back }}</button>
+            <button type="submit" class="pill pri" data-send>
+              {{ start.send }} <i aria-hidden="true">↗</i>
+            </button>
+          </div>
+        </section>
+        <section data-s="3" hidden>
+          <h2 class="st-h" tabindex="-1">{{ start.doneH }}</h2>
+          <p class="done"></p>
+        </section>
+      </form>
+    </dialog>
+
+    <!-- Talk to us: shortcuts in the corner once the walk is over. -->
+    <div class="cdock">
+      <div class="cd-menu">
+        <button type="button" class="cd-i st" data-start="">
+          <i aria-hidden="true">↗</i
+          ><span><b>{{ dock.start }}</b><small>{{ dock.startSub }}</small></span>
+        </button>
+        <a class="cd-i em" href="mailto:{{ site.email }}"
+          ><i aria-hidden="true">@</i
+          ><span><b>{{ dock.email }}</b><small>{{ site.email }}</small></span></a
+        >
+      </div>
+      <button type="button" class="cd-b" aria-expanded="false" aria-label="{{ dock.label }}">
+        <i class="o" aria-hidden="true"
+          ><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" /></svg></i
+        ><i class="x" aria-hidden="true">×</i><span>{{ dock.label }}</span>
+      </button>
+    </div>
+
+    <div class="m-badge" aria-hidden="true">Work in progress · stand-in renders and media</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

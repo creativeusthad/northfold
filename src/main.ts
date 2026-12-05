@@ -10,6 +10,7 @@ import './styles/components/loader.css';
 import './styles/walk.css';
 import './styles/rooms.css';
 import './styles/dialogs.css';
+import './styles/after.css';
 
 import content from '../content/en.json';
 import { FrameStore, SCENES, type Manifest, type SceneKey, type Tier } from './engine/frames';

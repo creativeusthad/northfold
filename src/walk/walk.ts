@@ -8,9 +8,11 @@ import { SCENES, type FrameStore, type SceneKey } from '../engine/frames';
 import { Fx, type FxMode, type Look } from '../engine/fx';
 import type { Quads } from '../engine/quads';
 import { clamp, smooth, Timeline, type Seg } from '../engine/timeline';
+import { After } from '../after/doc';
 import { Rooms } from '../rooms/rooms';
 import { Pointer } from '../ui/pointer';
 import { ServicesSheet } from '../ui/services';
+import { StartDrawer } from '../ui/start';
 import { WorkDialog } from '../ui/workDialog';
 import { Blocks } from './blocks';
 
@@ -36,6 +38,9 @@ export class Walk {
   private lastT = 0;
   private cut = false;
   private cutFade = '';
+  private after: After;
+  private pickTop = false;
+  private covered = false;
 
   constructor(store: FrameStore, quads: Quads) {
     this.store = store;
@@ -49,6 +54,7 @@ export class Walk {
     this.pointer = new Pointer(document.documentElement);
     this.rooms = new Rooms(store, quads, new WorkDialog());
     new ServicesSheet();
+    this.after = new After(store, new StartDrawer());
     this.track = document.getElementById('track') as HTMLElement;
     this.lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.1, anchors: false });
     this.lenis.stop();
@@ -90,15 +96,17 @@ export class Walk {
     }
   }
 
-  /** Brand mark goes to the start; "Start a project" goes to the contact section. */
+  /** data-go links: the brand mark goes to the start, footer links to the sections below. */
   private wireLinks(): void {
     document.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
       if (!a) return;
       e.preventDefault();
       this.lenis.start(); // a dialog that held the scroll is closing
-      if (a.dataset.go === 'top') this.lenis.scrollTo(0, { duration: 1.6 });
-      else this.lenis.scrollTo(`#${a.dataset.go}`, { duration: 2 });
+      const id = a.dataset.go ?? 'top';
+      const to = this.after.targetFor(id);
+      const far = Math.abs((to ?? 0) - window.scrollY) > window.innerHeight * 8;
+      this.lenis.scrollTo(to ?? `#${id}`, { duration: far ? 2.4 : 1.6 });
     });
   }
 
@@ -185,6 +193,23 @@ export class Walk {
     }
   }
 
+  /**
+   * The pick board fades in over the last transition (E) and holds through the pull, until the
+   * page covers it.
+   */
+  private updatePick(s: Seg, l: number, time: number): void {
+    const p = clamp(l, 0, 1);
+    const inE = s.id === 'E';
+    const end = s.id === 'pull' || this.pc >= this.timeline.total;
+    const show = end ? 1 : inE && p > 0.42 ? smooth(p, 0.52, 0.78) : 0;
+    const cards = end ? 1 : inE ? clamp((p - 0.62) / 0.38, 0, 1) : 0;
+    if (inE !== this.pickTop) {
+      this.pickTop = inE;
+      this.root.classList.toggle('pk-over', inE);
+    }
+    this.covered = this.after.update(show, cards, time) >= 1;
+  }
+
   private loop(time: number): void {
     const dt = Math.min(0.05, Math.max(0, (time - (this.lastT || time)) / 1000));
     this.lastT = time;
@@ -197,18 +222,23 @@ export class Walk {
 
     const { x, y } = this.pointer.pos;
     const look: Look = { x: -x * LOOK_X, y: -y * LOOK_Y };
-    this.film.draw(this.stage(s, l, look), look);
-    this.blocks.update(this.pc, this.timeline);
+    // Once the page below covers the walk, the film and the room pieces rest.
+    if (!this.covered) {
+      this.film.draw(this.stage(s, l, look), look);
+      this.blocks.update(this.pc, this.timeline);
+    }
     this.fadeRoomUi(s, l);
-    this.rooms.update({
-      seg: s,
-      t: clamp(l, 0, 1),
-      dt,
-      now: time,
-      view: this.film.view,
-      look,
-      mouse: this.pointer.raw,
-    });
+    this.updatePick(s, l, time);
+    if (!this.covered)
+      this.rooms.update({
+        seg: s,
+        t: clamp(l, 0, 1),
+        dt,
+        now: time,
+        view: this.film.view,
+        look,
+        mouse: this.pointer.raw,
+      });
 
     const j = clamp(this.pc / this.timeline.total, 0, 1).toFixed(4);
     if (j !== this.lastJourney) {

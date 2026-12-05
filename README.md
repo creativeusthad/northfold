@@ -37,7 +37,7 @@ Interface pieces are pinned onto screens in the renders (the laptop and phone in
 
 ## Room media
 
-The reels, site pages and brand-book pages the rooms show are listed in `content/media.json` and live in `public/media/`. Until the real work arrives, `npm run media:placeholder` (Python 3 with Pillow, numpy, fonttools and brotli, plus ffmpeg) generates labelled stand-ins. Their words come from `content/en.json` (`work.reels`, `work.sites`, `brandRoom`).
+The reels, site pages and brand-book pages the rooms show are listed in `content/media.json` and live in `public/media/`. Until the real work arrives, `npm run media:placeholder` (Python 3 with Pillow, numpy, fonttools and brotli, plus ffmpeg) generates labelled stand-ins. Their words come from `content/en.json` (`work.reels`, `work.sites`, `brandRoom`, `cases`). The case study pictures live in `public/media/cases/<case>-<n>.webp`, one per tab.
 
 ## Structure
 
@@ -48,7 +48,9 @@ src/main.ts             entry
 src/engine/             timeline, frame store, film canvas, transitions, screen corners
 src/walk/               the scroll walk and its text blocks
 src/rooms/              each room's interaction (drum, sites, brand cards, print pieces, screen light)
-src/ui/                 loader, pointer, work dialog, services sheet
+src/after/              after the walk: pick board, case studies, links form, questions, footer tiles,
+                        sending leads (doc.ts runs them all from the walk's loop)
+src/ui/                 loader, pointer, work dialog, services sheet, start-a-project drawer
 src/lib/                helpers (word reveals, four-corner pinning)
 src/styles/tokens.css   colours, type, space, depth, motion
 src/styles/components/  one file per component
@@ -59,7 +61,7 @@ public/media/           reels, site pages and brand-book pages
 
 ## Deploy
 
-Vercel detects Vite automatically. Set `VITE_FORM_ENDPOINT` (see `.env.example`) for the contact form.
+Vercel detects Vite automatically. Set `VITE_FORM_ENDPOINT` (see `.env.example`) to a Formspree form: both the Start a project drawer and the Send your links form post there. Until it is set, both forms say so and point to the email address in `content/en.json` (`site.email`).
 
 ## Licences
 

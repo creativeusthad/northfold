@@ -42,7 +42,7 @@ export class ServicesSheet {
           )
           .join('')}</ol>
         <footer class="sv-ft"><p class="sv-end">${inline(s.end)}</p>
-          <div class="sv-row"><a class="pill pri big" href="#contact" data-go="contact">${S.start} <i aria-hidden="true">↗</i></a></div>
+          <div class="sv-row"><button type="button" class="pill pri big" data-start="${key}">${S.start} <i aria-hidden="true">↗</i></button></div>
           <p class="sv-ev">${inline(S.ev)}</p></footer>
       </div></div></div>`;
     if (!dlg.open) dlg.showModal();
@@ -60,7 +60,7 @@ export class ServicesSheet {
     document.body.appendChild(dlg);
     dlg.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
-      if (t === dlg || t.closest('.sv-x') || t.closest('[data-go]')) dlg.close();
+      if (t === dlg || t.closest('.sv-x') || t.closest('[data-go], [data-start]')) dlg.close();
     });
     dlg.addEventListener('close', () => {
       announceModal();

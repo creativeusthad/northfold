@@ -27,13 +27,24 @@
     "soundOn": "Sound on"
   },
   "hero": {
-    "title": ["We make you known,", "*and keep you remembered.*"],
+    "title": [
+      "We make you known,",
+      "*and keep you remembered.*"
+    ],
     "lede": "Brand, video, web and print for growing businesses. One studio designs it, films it, builds it and prints it.",
     "cta": "Start a project",
     "small": "Send us your links. We look at your brand, your content and your site, and show you what we would change first. You only pay if you go ahead.",
     "scroll": "Scroll",
-    "story": ["We build you", "*one story.*"],
-    "loop": ["Be known.", "Be seen.", "Be chosen.", "*Be kept.*"],
+    "story": [
+      "We build you",
+      "*one story.*"
+    ],
+    "loop": [
+      "Be known.",
+      "Be seen.",
+      "Be chosen.",
+      "*Be kept.*"
+    ],
     "loopHint": "Scroll, and we will show you around."
   },
   "inter": {
@@ -59,25 +70,37 @@
   },
   "rooms": {
     "brand": {
-      "title": ["A brand people", "*recognise in a second.*"],
+      "title": [
+        "A brand people",
+        "*recognise in a second.*"
+      ],
       "lede": "Logo, colours, type and the rules that hold them together, so every touchpoint looks like you.",
       "act": "",
       "more": "How we build brands"
     },
     "video": {
-      "title": ["Content people", "*stop scrolling for.*"],
+      "title": [
+        "Content people",
+        "*stop scrolling for.*"
+      ],
       "lede": "Reels, ads and brand films, scripted, shot and edited in-house for every feed.",
       "act": "Drag to spin · click to watch",
       "more": "How we make content"
     },
     "web": {
-      "title": ["One clear next step,", "*on every screen.*"],
+      "title": [
+        "One clear next step,",
+        "*on every screen.*"
+      ],
       "lede": "Websites and apps that explain you in seconds and turn visitors into enquiries.",
       "act": "Drag to switch · tap to open",
       "more": "How we build sites"
     },
     "print": {
-      "title": ["Something they keep", "*on the shelf.*"],
+      "title": [
+        "Something they keep",
+        "*on the shelf.*"
+      ],
       "lede": "Packaging, brochures and print that feel as good in the hand as they look on screen.",
       "act": "",
       "more": "How we make print"
@@ -85,14 +108,47 @@
   },
   "pick": {
     "kicker": "We built the whole story",
-    "title": ["Pick", "*where to start.*"],
+    "title": [
+      "Pick",
+      "*where to start.*"
+    ],
     "lead": "Tap what is not working. The rooms you just walked through light up as your plan.",
-    "pending": "The pick board arrives in milestone 5."
-  },
-  "after": {
-    "kicker": "After the walk",
-    "title": ["Case studies, contact,", "*FAQ and footer.*"],
-    "note": "This part of the page is built in milestone 5."
+    "all": "Fix the whole story",
+    "none": "Start over",
+    "you": "You",
+    "youSub": "Your business",
+    "empty": "Pick what is not working, and your plan builds here.",
+    "plan": "Your plan",
+    "risk": "You see the plan and the price first. Nothing starts until you say yes.",
+    "go": "Start a project",
+    "pre": "What I want fixed: ",
+    "more": "Keep scrolling",
+    "cards": [
+      {
+        "scene": "brand",
+        "q": "Nobody remembers your name.",
+        "fix": "Brand identity",
+        "out": "A name and a look people recognise in a second."
+      },
+      {
+        "scene": "video",
+        "q": "Your posts get scrolled past.",
+        "fix": "Content and video",
+        "out": "Reels and films people stop scrolling for."
+      },
+      {
+        "scene": "web",
+        "q": "Visitors leave without asking.",
+        "fix": "Web and app",
+        "out": "A site that makes the next step obvious."
+      },
+      {
+        "scene": "print",
+        "q": "Your print feels like an afterthought.",
+        "fix": "Print and packaging",
+        "out": "Print and packaging people keep."
+      }
+    ]
   },
   "work": {
     "_note": "Stand-in projects until the real work arrives. Media lives in public/media/.",
@@ -192,19 +248,40 @@
   "brandRoom": {
     "hint": "Grab a card · move it",
     "sample": "Halden Coffee",
-    "cards": ["Logo", "Colour", "Type", "Stationery"],
+    "cards": [
+      "Logo",
+      "Colour",
+      "Type",
+      "Stationery"
+    ],
     "role": "Founder",
     "try": "Try it · type your business, watch it become a brand",
     "place": "Your business name",
     "send": "Make it",
-    "cols": ["Name", "Mark", "Colour", "Ready"],
-    "stage": ["Choosing the type", "Drawing the mark", "Picking the colours", "Ready to launch"],
+    "cols": [
+      "Name",
+      "Mark",
+      "Colour",
+      "Ready"
+    ],
+    "stage": [
+      "Choosing the type",
+      "Drawing the mark",
+      "Picking the colours",
+      "Ready to launch"
+    ],
     "log": "Every choice explained",
     "caption": "From a real brand book"
   },
   "printRoom": {
     "hint": "Grab one · move it",
-    "labels": ["Business card", "Brochure", "Label", "Packaging", "Poster"],
+    "labels": [
+      "Business card",
+      "Brochure",
+      "Label",
+      "Packaging",
+      "Poster"
+    ],
     "card": {
       "name": "Maya Rahman",
       "role": "Head roaster",
@@ -272,7 +349,10 @@
           "Stationery and templates",
           "Cards, letterheads, invoices, social templates and slide decks, ready to use."
         ],
-        ["Brand guidelines", "One clear book that any designer or printer can follow."],
+        [
+          "Brand guidelines",
+          "One clear book that any designer or printer can follow."
+        ],
         [
           "Rollout",
           "Signage, uniforms, vehicles and the details people only notice when they are wrong."
@@ -288,12 +368,18 @@
         "We plan, shoot, animate and edit in-house, then cut every piece for the feed it lives in."
       ],
       "items": [
-        ["The idea", "One thought your customer cares about, said in the first second."],
+        [
+          "The idea",
+          "One thought your customer cares about, said in the first second."
+        ],
         [
           "Scripts and storyboards",
           "Every hook and every line written before anyone presses record."
         ],
-        ["Filming", "Brand films, product shoots and reels, on location or in the studio."],
+        [
+          "Filming",
+          "Brand films, product shoots and reels, on location or in the studio."
+        ],
         [
           "Motion graphics",
           "Logos, products and ideas animated, when a camera is not the right tool."
@@ -306,8 +392,14 @@
           "Every language",
           "Subtitles and voice-overs in Arabic, English, Malayalam, Hindi, Urdu and Kannada."
         ],
-        ["Social content", "A monthly plan, the posts and the publishing, as much as you hand us."],
-        ["Paid campaigns", "Ads set up and tested, with the budget moved to what brings enquiries."]
+        [
+          "Social content",
+          "A monthly plan, the posts and the publishing, as much as you hand us."
+        ],
+        [
+          "Paid campaigns",
+          "Ads set up and tested, with the budget moved to what brings enquiries."
+        ]
       ],
       "end": "Content people *stop scrolling for.*"
     },
@@ -319,16 +411,34 @@
         "We design sites and apps around the questions your customers ask, in the order they ask them."
       ],
       "items": [
-        ["Structure", "What each page must answer, in the order your customers ask it."],
-        ["UX and wireframes", "Every screen planned before any of it is designed."],
-        ["Interface design", "Designed in Figma, page by page, phone first."],
-        ["Copy", "Clear words for every page and button, in every language you need."],
+        [
+          "Structure",
+          "What each page must answer, in the order your customers ask it."
+        ],
+        [
+          "UX and wireframes",
+          "Every screen planned before any of it is designed."
+        ],
+        [
+          "Interface design",
+          "Designed in Figma, page by page, phone first."
+        ],
+        [
+          "Copy",
+          "Clear words for every page and button, in every language you need."
+        ],
         [
           "Prototypes",
           "Clickable prototypes, tested with real customers before anything is built."
         ],
-        ["App design", "Booking, ordering and member apps, designed for iPhone and Android."],
-        ["Design systems", "Components and rules your developers can build from without guessing."],
+        [
+          "App design",
+          "Booking, ordering and member apps, designed for iPhone and Android."
+        ],
+        [
+          "Design systems",
+          "Components and rules your developers can build from without guessing."
+        ],
         [
           "Handover",
           "Files, specs and assets prepared for your developers, or for the team we bring in."
@@ -344,7 +454,10 @@
         "We design it, prepare it for press and see it through to the delivered box."
       ],
       "items": [
-        ["Packaging design", "Boxes, bags, labels and sleeves that stand out on a crowded shelf."],
+        [
+          "Packaging design",
+          "Boxes, bags, labels and sleeves that stand out on a crowded shelf."
+        ],
         [
           "Structure and finishes",
           "Dielines, foils, embossing and the paper that makes it feel right."
@@ -353,8 +466,14 @@
           "Brochures and company profiles",
           "Long documents people actually read, laid out page by page."
         ],
-        ["Publications", "Magazines, newsletters and reports, in any language and script."],
-        ["Signage and posters", "Large formats that work from across the street."],
+        [
+          "Publications",
+          "Magazines, newsletters and reports, in any language and script."
+        ],
+        [
+          "Signage and posters",
+          "Large formats that work from across the street."
+        ],
         [
           "Menus and stationery",
           "The everyday pieces, designed with the same care as the big ones."
@@ -363,9 +482,307 @@
           "Print management",
           "We brief the printer, check the proofs and stand at the press when it matters."
         ],
-        ["Samples", "A physical proof in your hands before the full run."]
+        [
+          "Samples",
+          "A physical proof in your hands before the full run."
+        ]
       ],
       "end": "Something they keep *on the shelf.*"
     }
+  },
+  "site": {
+    "email": "creativeusthad@gmail.com"
+  },
+  "start": {
+    "k": "Start a project",
+    "close": "Close",
+    "step": "Step {n}/3",
+    "s0": "What should we start with?",
+    "opts": [
+      [
+        "brand",
+        "Brand identity: name, logo, colours"
+      ],
+      [
+        "video",
+        "Content, motion and video"
+      ],
+      [
+        "web",
+        "Website or app design"
+      ],
+      [
+        "print",
+        "Print and packaging"
+      ],
+      [
+        "unsure",
+        "Not sure yet"
+      ]
+    ],
+    "s1": "What is in the way right now?",
+    "problemPh": "Two lines are enough. For example: people like our product but nobody remembers our name.",
+    "link": "Your website or a link (optional)",
+    "s2": "Where do we reply?",
+    "name": "Your name",
+    "contact": "Email or WhatsApp number",
+    "note": "We use this only to reply to you. No newsletter, no lists.",
+    "back": "Back",
+    "next": "Next",
+    "send": "Send",
+    "doneH": "Got it.",
+    "done": "Thank you. We read every message ourselves and will reply to {contact}."
+  },
+  "form": {
+    "errProblem": "Tell us in a few words what is in the way.",
+    "errContact": "Add an email address or a WhatsApp number so we can reply.",
+    "errLinks": "Add at least one link, or tell us a little about the project.",
+    "errTooMany": "Add up to 12 links, each no longer than 300 characters.",
+    "errSend": "That did not go through. Please try again, or email us at {email}.",
+    "notConnected": "The form is not connected yet. Please email us at {email}.",
+    "sending": "Sending"
+  },
+  "cases": {
+    "_note": "Stand-in case studies until the real ones arrive. Images live in public/media/cases/.",
+    "kicker": "Selected work",
+    "title": [
+      "Work we are",
+      "*proud of.*"
+    ],
+    "lead": "Three projects from first call to finished work: what was wrong, what we made, and where it lives now.",
+    "items": [
+      {
+        "id": "halden",
+        "name": "Halden Coffee",
+        "sub": "From a home roaster to a café brand",
+        "h": "A name people *ask for by name.*",
+        "p": "A small roaster with a loyal street and no identity. We named the blends, drew the mark, and carried it from the cup to the bag to the shop window.",
+        "b": [
+          "Name, logo and colour system",
+          "Bags, labels and a gift box",
+          "Launch reel and the first twelve posts"
+        ],
+        "chips": [
+          "Brand identity",
+          "Packaging",
+          "Social content"
+        ],
+        "tabs": [
+          "Logo",
+          "Packaging",
+          "Social"
+        ]
+      },
+      {
+        "id": "saffa",
+        "name": "Saffa Realty",
+        "sub": "Homes people want to see in person",
+        "h": "Every listing, *a private viewing.*",
+        "p": "Agents were sending the same blurry photos as everyone else. We filmed each home at golden hour and designed a site where the next step is always one tap away.",
+        "b": [
+          "Property films for every listing",
+          "Website design, phone first",
+          "Captions in English and Arabic"
+        ],
+        "chips": [
+          "Video",
+          "Web design",
+          "Copy"
+        ],
+        "tabs": [
+          "Film",
+          "Website",
+          "Phone"
+        ]
+      },
+      {
+        "id": "monsoon",
+        "name": "Monsoon Fest",
+        "sub": "One festival, five languages",
+        "h": "One invitation, *five languages.*",
+        "p": "A community festival that needed to reach five language groups at once. One animated invite, one poster system, and every piece in every language.",
+        "b": [
+          "Animated invitation in five languages",
+          "Poster and banner system",
+          "Printed programme, seen through to delivery"
+        ],
+        "chips": [
+          "Motion",
+          "Print",
+          "Translation"
+        ],
+        "tabs": [
+          "Invite",
+          "Posters",
+          "Programme"
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "kicker": "Your next move",
+    "title": "Send us your links. *We will come back with a plan.*",
+    "lead": "Your website, your socials, anything you have. We look at every one ourselves and tell you what we would make first, what it includes and what it costs. You decide after.",
+    "mail": "Or write to us at",
+    "steps": [
+      [
+        "You send your links",
+        "Website, Instagram, Behance, LinkedIn, anything you have"
+      ],
+      [
+        "We look properly",
+        "A designer goes through every link, not a tool"
+      ],
+      [
+        "We come back with a plan",
+        "What we would make first, and what it costs"
+      ]
+    ],
+    "formTitle": "Send your links",
+    "formSub": "Paste any you have · a designer looks at every one",
+    "q1": "Where can we find you?",
+    "website": "Your website",
+    "websitePh": "yourbusiness.com",
+    "socials": "Your socials and portfolio",
+    "socialsSub": "add as many as you have",
+    "linkPh": "Paste a link or an @handle",
+    "add": "Add",
+    "remove": "Remove",
+    "plats": [
+      [
+        "ig",
+        "Instagram"
+      ],
+      [
+        "be",
+        "Behance"
+      ],
+      [
+        "li",
+        "LinkedIn"
+      ],
+      [
+        "fb",
+        "Facebook"
+      ],
+      [
+        "gb",
+        "Google"
+      ]
+    ],
+    "count": "{n} links added",
+    "count1": "1 link added",
+    "q2": "Anything we should know? (optional)",
+    "problemPh": "For example: we open in March and need a name, a logo and a menu.",
+    "q3": "Where do we send the plan?",
+    "name": "Your name",
+    "contact": "Email or WhatsApp number",
+    "free": "You see the plan and the price before anything starts.",
+    "send": "Send my links",
+    "note": "We only use your links and contact to reply to you.",
+    "more": "Keep scrolling",
+    "done": "Thank you. We have your links and will reply to {contact}."
+  },
+  "faq": {
+    "kicker": "Straight answers",
+    "title": "What people ask us *first*",
+    "more": "More questions",
+    "items": [
+      [
+        "What does Northfold do?",
+        "We design how a business looks and sounds everywhere it meets people: the brand, the content, the website and app, and the print. One studio, from the first sketch to the delivered box."
+      ],
+      [
+        "How do we start?",
+        "Press Start a project, or send us your links below. We look at what you have and come back with what we would make first, what it includes and what it costs. Nothing starts until you say yes."
+      ],
+      [
+        "Do you build websites, or only design them?",
+        "We design them: the structure, the interface and clickable prototypes, ready to build. For the build we hand over to your developers, or to a team we trust and stay close to."
+      ],
+      [
+        "Which languages do you work in?",
+        "Arabic, English, Malayalam, Hindi, Urdu and Kannada, for words, captions, voice-overs and print."
+      ],
+      [
+        "Do you handle the printing too?",
+        "Yes. We prepare the files, brief the printer, check the proofs and see the job through to delivery."
+      ],
+      [
+        "How long does a project take?",
+        "It depends on what we are making. You get a timeline with the plan, before anything starts."
+      ]
+    ]
+  },
+  "footer": {
+    "title": "Your brand is *next.*",
+    "cta": "Start a project",
+    "hint": "Throw the letters · Tap the mark",
+    "word": "NORTHFOLD",
+    "cols": [
+      {
+        "h": "Services",
+        "links": [
+          [
+            "Brand identity",
+            "svc:brand"
+          ],
+          [
+            "Content and video",
+            "svc:video"
+          ],
+          [
+            "Web and app",
+            "svc:web"
+          ],
+          [
+            "Print and packaging",
+            "svc:print"
+          ]
+        ]
+      },
+      {
+        "h": "Studio",
+        "links": [
+          [
+            "Start a project",
+            "start"
+          ],
+          [
+            "Work",
+            "go:cases"
+          ],
+          [
+            "Questions",
+            "go:faq"
+          ],
+          [
+            "Contact",
+            "go:contact"
+          ]
+        ]
+      },
+      {
+        "h": "Say hello",
+        "links": [
+          [
+            "Email us",
+            "mail"
+          ],
+          [
+            "Back to the start",
+            "go:top"
+          ]
+        ]
+      }
+    ],
+    "mail": "Email us",
+    "meta": "© Northfold Studio · a concept by Creative Usthad"
+  },
+  "dock": {
+    "label": "Talk to us",
+    "start": "Start a project",
+    "startSub": "Three short steps",
+    "email": "Email us"
   }
 }

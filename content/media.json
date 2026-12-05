@@ -54,5 +54,34 @@
       "mobile": "/media/sites/tala-app-m.webp"
     }
   ],
-  "brand": ["/media/brand/page-1.webp", "/media/brand/page-2.webp"]
+  "brand": [
+    "/media/brand/page-1.webp",
+    "/media/brand/page-2.webp"
+  ],
+  "cases": [
+    {
+      "id": "halden",
+      "images": [
+        "/media/cases/halden-1.webp",
+        "/media/cases/halden-2.webp",
+        "/media/cases/halden-3.webp"
+      ]
+    },
+    {
+      "id": "saffa",
+      "images": [
+        "/media/cases/saffa-1.webp",
+        "/media/cases/saffa-2.webp",
+        "/media/cases/saffa-3.webp"
+      ]
+    },
+    {
+      "id": "monsoon",
+      "images": [
+        "/media/cases/monsoon-1.webp",
+        "/media/cases/monsoon-2.webp",
+        "/media/cases/monsoon-3.webp"
+      ]
+    }
+  ]
 }
