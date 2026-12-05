@@ -133,7 +133,7 @@ export class WorkDialog {
     if (!dlg) return;
     const list = items(this.kind);
     const it = list[this.at];
-    dlg.className = `xp ${this.kind}`;
+    dlg.className = `xp is-${this.kind}`;
     const m = dlg.querySelector('.xp-m') as HTMLElement;
     m.innerHTML =
       `<img alt="" src="${it.poster}">` +
