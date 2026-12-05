@@ -39,6 +39,10 @@ Interface pieces are pinned onto screens in the renders (the laptop and phone in
 
 The reels, site pages and brand-book pages the rooms show are listed in `content/media.json` and live in `public/media/`. Until the real work arrives, `npm run media:placeholder` (Python 3 with Pillow, numpy, fonttools and brotli, plus ffmpeg) generates labelled stand-ins. Their words come from `content/en.json` (`work.reels`, `work.sites`, `brandRoom`, `cases`). The case study pictures live in `public/media/cases/<case>-<n>.webp`, one per tab.
 
+## Sound, sharing image and icons
+
+Made in code, nothing licensed: `python3 tools/sounds.py` writes the 72 s ambient loop and the four effects to `public/sound/` (numpy, scipy, ffmpeg); `python3 tools/brandart.py` (run from `tools/`) writes `public/og.jpg` and the app icons. To use your own music, replace `public/sound/music-01.mp3` and set `MUSIC_LEN` in `src/ui/sound.ts` to its length in seconds.
+
 ## Structure
 
 ```text
@@ -62,6 +66,8 @@ public/media/           reels, site pages and brand-book pages
 ## Deploy
 
 Vercel detects Vite automatically. Set `VITE_FORM_ENDPOINT` (see `.env.example`) to a Formspree form: both the Start a project drawer and the Send your links form post there. Until it is set, both forms say so and point to the email address in `content/en.json` (`site.email`).
+
+Canonical link, sharing tags and the sitemap use `SITE_URL` (for example `https://northfold.studio`) when it is set, otherwise the production address Vercel gives the build. Turn on Web Analytics in the Vercel project to collect visits (no cookies).
 
 ## Licences
 

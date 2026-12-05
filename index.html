@@ -33,6 +33,37 @@
     <meta name="description" content="{{ meta.description }}" />
     <meta name="theme-color" content="#16110e" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="{{ env.url }}/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ brand.name }}" />
+    <meta property="og:title" content="{{ meta.title }}" />
+    <meta property="og:description" content="{{ meta.description }}" />
+    <meta property="og:url" content="{{ env.url }}/" />
+    <meta property="og:image" content="{{ env.url }}/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{ meta.ogAlt }}" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ meta.title }}" />
+    <meta name="twitter:description" content="{{ meta.description }}" />
+    <meta name="twitter:image" content="{{ env.url }}/og.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Northfold Studio",
+        "description": {{ meta.description | json }},
+        "url": {{ env.url | json }},
+        "image": "{{ env.url }}/og.jpg",
+        "logo": "{{ env.url }}/icon-512.png",
+        "email": {{ site.email | json }},
+        "knowsAbout": {{ meta.services | json }},
+        "founder": { "@type": "Person", "name": "Creative Usthad" }
+      }
+    </script>
     <link
       rel="preload"
       as="image"
@@ -49,6 +80,7 @@
     />
   </head>
   <body>
+    <a class="skip" href="#contact" data-go="contact">{{ header.skip }}</a>
     <!-- Loader: wordmark fills with progress, then the enter gate. -->
     <div id="ldr" role="status" aria-label="{{ loader.label }}">
       <div class="ldr-bg" aria-hidden="true"></div>
@@ -101,7 +133,13 @@
         </svg>
         <span><b>{{ brand.name }}</b> <small>{{ brand.tag }}</small></span>
       </a>
-      <button type="button" id="snd" class="snd" aria-pressed="false">
+      <button
+        type="button"
+        id="snd"
+        class="snd"
+        aria-pressed="false"
+        aria-label="{{ header.sound }}"
+      >
         <i aria-hidden="true"></i
         ><svg class="spk" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />

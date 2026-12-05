@@ -29,6 +29,8 @@ function lookup(data: Json, path: string): Json | undefined {
 
 const filters: Record<string, (value: Json) => string> = {
   text: (v) => escapeHtml(String(v)),
+  // Inside <script type="application/ld+json">: JSON, with "<" escaped so it cannot close the tag.
+  json: (v) => JSON.stringify(v).replace(/</g, '\\u003c'),
   inline: (v) => inlineEm(String(v)),
   headline: (v) => {
     const lines = Array.isArray(v) ? v : [v];
@@ -94,12 +96,38 @@ export function renderTemplate(html: string, data: Json): string {
   return render(html, data, undefined, 0);
 }
 
+/**
+ * The site's public address, for canonical links, sharing tags and the sitemap: SITE_URL if set,
+ * otherwise the production address Vercel gives the build, otherwise empty (relative links).
+ */
+function siteUrl(): string {
+  const explicit = process.env.SITE_URL;
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url = explicit || (vercel ? `https://${vercel}` : '');
+  return url.replace(/\/+$/, '');
+}
+
 export default function contentPlugin(file: string): Plugin {
   return {
     name: 'northfold-content',
     transformIndexHtml(html) {
-      const data = JSON.parse(readFileSync(file, 'utf8')) as Json;
+      const data = JSON.parse(readFileSync(file, 'utf8')) as { [key: string]: Json };
+      data.env = { url: siteUrl() };
       return renderTemplate(html, data);
+    },
+    generateBundle() {
+      const url = siteUrl();
+      const robots = ['User-agent: *', 'Allow: /'];
+      if (url) {
+        robots.push('', `Sitemap: ${url}/sitemap.xml`);
+        const day = new Date().toISOString().slice(0, 10);
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url}/</loc><lastmod>${day}</lastmod></url>\n</urlset>\n`,
+        });
+      }
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` });
     },
     handleHotUpdate(ctx) {
       if (ctx.file === file) {

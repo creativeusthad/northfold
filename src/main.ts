@@ -15,26 +15,18 @@ import './styles/after.css';
 import content from '../content/en.json';
 import { FrameStore, SCENES, type Manifest, type SceneKey, type Tier } from './engine/frames';
 import { Quads } from './engine/quads';
+import { inject } from '@vercel/analytics';
 import { Loader } from './ui/loader';
+import { sound } from './ui/sound';
 import { Walk } from './walk/walk';
 
 history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
 const tier: Tier = window.matchMedia('(max-width: 820px)').matches ? 'v' : 'd';
-let sound = false;
-
+/** The header's sound button. */
 function wireSound(): void {
-  const btn = document.getElementById('snd');
-  if (!btn) return;
-  const label = btn.querySelector('span');
-  const set = (on: boolean) => {
-    sound = on;
-    btn.setAttribute('aria-pressed', String(on));
-    if (label) label.textContent = on ? content.header.soundOn : content.header.soundOff;
-  };
-  btn.addEventListener('click', () => set(!sound));
-  document.addEventListener('northfold:sound', (e) => set((e as CustomEvent<boolean>).detail));
+  document.getElementById('snd')?.addEventListener('click', () => sound.toggle());
 }
 
 /** Reload when the device tier changes (for example a tablet rotating past 820 px). */
@@ -78,10 +70,14 @@ async function boot(): Promise<void> {
   (window as unknown as { northfold: Walk }).northfold = walk;
 
   const choice = await loader.gate();
-  document.dispatchEvent(new CustomEvent('northfold:sound', { detail: choice === 'sound' }));
+  sound.set(choice === 'sound', true);
+  if (choice === 'sound') sound.fx('glass-doors', 0.3, true);
   loader.hide();
   walk.start();
 }
+
+/** Vercel Web Analytics (no cookies), only on the deployed site. */
+if (import.meta.env.PROD && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) inject();
 
 watchTier();
 void boot();

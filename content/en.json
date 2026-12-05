@@ -7,7 +7,14 @@
   },
   "meta": {
     "title": "Northfold · Brand, video, web and print studio",
-    "description": "One studio for the whole story: a brand people recognise, content they stop for, a website that wins the click, and print they keep."
+    "description": "One studio for the whole story: a brand people recognise, content they stop for, a website that wins the click, and print they keep.",
+    "ogAlt": "Northfold Studio: We make you known, and keep you remembered.",
+    "services": [
+      "Brand identity",
+      "Content, motion and video",
+      "Website and app design",
+      "Print and packaging"
+    ]
   },
   "loader": {
     "ticker": [
@@ -25,7 +32,9 @@
   "header": {
     "cta": "Start a project",
     "soundOff": "Sound off",
-    "soundOn": "Sound on"
+    "soundOn": "Sound on",
+    "sound": "Sound",
+    "skip": "Skip to the contact form"
   },
   "hero": {
     "title": [

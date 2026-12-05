@@ -2599,3 +2599,50 @@ html.on-ivory #journey {
   font: 400 17px/1.55 var(--f-sans);
   color: var(--ivm);
 }
+
+/* ===================================================================== Contrast on light sections */
+/* Orange text on cream: a hair deeper for headlines (3:1 for large text), darker for small text. */
+:root {
+  --o-lg: #f25000;
+  --o-sm: #c2410c;
+}
+
+#cases .d2 em,
+#faq .d2 em {
+  color: var(--o-lg);
+}
+
+.cs-idx li {
+  color: rgb(22 17 14 / 0.72);
+}
+
+.cs-idx li.on b,
+.qq b,
+.ct-q i,
+.pk-fix {
+  color: var(--o-sm);
+}
+
+.pk-plan b {
+  color: rgb(22 17 14 / 0.78);
+}
+
+/* Keyboard users can jump straight to the contact form. */
+.skip {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 3000;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  font: 600 14px/1 var(--f-sans);
+  color: var(--ink);
+  background: var(--iv);
+  text-decoration: none;
+  translate: 0 -200%;
+  transition: translate 0.3s var(--xo);
+}
+
+.skip:focus {
+  translate: 0 0;
+}

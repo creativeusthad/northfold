@@ -12,9 +12,18 @@ import { After } from '../after/doc';
 import { Rooms } from '../rooms/rooms';
 import { Pointer } from '../ui/pointer';
 import { ServicesSheet } from '../ui/services';
+import { sound, type FxName } from '../ui/sound';
 import { StartDrawer } from '../ui/start';
 import { WorkDialog } from '../ui/workDialog';
 import { Blocks } from './blocks';
+
+/* The sound each chapter change makes as it starts (p = .06), and its volume, as in the reference. */
+const CUES: Record<string, [FxName, number]> = {
+  A: ['glass-doors', 0.35],
+  B: ['ui-tick', 0.5],
+  D: ['ping', 0.35],
+  E: ['chime', 0.35],
+};
 
 /* Which transition each chapter change uses (matched to the reference). */
 const MODES: Record<string, FxMode> = { A: 0, B: 1, C: 2, D: 3, E: 4 };
@@ -42,6 +51,7 @@ export class Walk {
   private cutFade = '';
   private after: After;
   private pickTop = false;
+  private cueAt: Record<string, number> = {};
   private covered = false;
 
   constructor(store: FrameStore, quads: Quads) {
@@ -195,6 +205,17 @@ export class Walk {
     }
   }
 
+  /** Plays a chapter change's sound when its transition passes 6%, scrolling forwards. */
+  private cue(s: Seg, l: number): void {
+    if (s.kind !== 'inter') return;
+    const p = clamp(l / 0.97, 0, 1);
+    const prev = this.cueAt[s.id];
+    this.cueAt[s.id] = p;
+    const c = CUES[s.id];
+    if (c && prev !== undefined && prev < 0.06 && p >= 0.06 && p - prev < 0.25)
+      sound.fx(c[0], c[1], true);
+  }
+
   /**
    * The pick board fades in over the last transition (E) and holds through the pull, until the
    * page covers it.
@@ -231,6 +252,8 @@ export class Walk {
       this.blocks.update(this.pc, this.timeline);
     }
     this.fadeRoomUi(s, l);
+    this.cue(s, l);
+    sound.tick(time);
     this.updatePick(s, l, time);
     if (!this.covered)
       this.rooms.update({
