@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "format": "prettier --write .",
-    "frames:placeholder": "python3 tools/placeholders.py"
+    "frames:placeholder": "python3 tools/placeholders.py",
+    "media:placeholder": "python3 tools/standins.py"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

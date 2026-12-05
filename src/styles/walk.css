@@ -462,10 +462,12 @@ html.is-loading body {
   }
 }
 
-/* Transition canvas: over the film, under all text. Faded in and out by the engine. */
+/* Transition canvas: over the film and the room pieces, under all text. Faded by the engine. */
 #fx {
-  position: absolute;
+  position: fixed;
+  z-index: 8;
   inset: 0;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   visibility: hidden;

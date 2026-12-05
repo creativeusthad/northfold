@@ -23,13 +23,21 @@ All visible copy lives in `content/en.json`. Headlines are lists of lines; wrap 
 
 Each scene lives in `public/rooms/<scene>/<tier>/NNN.webp`, described by `public/rooms/manifest.json`.
 
-| Tier | Size | Use |
-| --- | --- | --- |
-| `d` | 1920 x 1080 | Desktop, wider than 820 px |
-| `v` | 1080 x 1920 | Phones and tablets, 820 px and narrower |
-| `s` | 640 x 360, 14 frames | Previews and pick cards |
+| Tier | Size                 | Use                                     |
+| ---- | -------------------- | --------------------------------------- |
+| `d`  | 1920 x 1080          | Desktop, wider than 820 px              |
+| `v`  | 1080 x 1920          | Phones and tablets, 820 px and narrower |
+| `s`  | 640 x 360, 14 frames | Previews and pick cards                 |
 
 Until the real renders arrive, `npm run frames:placeholder` (Python 3 + Pillow) generates labelled stand-ins.
+
+### Screens in the renders
+
+Interface pieces are pinned onto screens in the renders (the laptop and phone in the web room, the studio screen in the brand room, the press screen in the print room). `public/rooms/quads.json` holds the four corners of each screen in every frame, per tier. The stand-in generator writes them for the stand-ins; for real renders, run `npm run dev` and open `/tools/corners.html`. Pick the scene, tier and screen name, then click the corners on a few frames. The tool fills in the frames between, and **Download quads.json** gives the merged file to put in `public/rooms/`.
+
+## Room media
+
+The reels, site pages and brand-book pages the rooms show are listed in `content/media.json` and live in `public/media/`. Until the real work arrives, `npm run media:placeholder` (Python 3 with Pillow, numpy, fonttools and brotli, plus ffmpeg) generates labelled stand-ins. Their words come from `content/en.json` (`work.reels`, `work.sites`, `brandRoom`).
 
 ## Structure
 
@@ -37,11 +45,16 @@ Until the real renders arrive, `npm run frames:placeholder` (Python 3 + Pillow) 
 content/en.json         all copy
 index.html              page markup with {{ content }} placeholders
 src/main.ts             entry
-src/lib/                helpers (word splitting for reveals)
+src/engine/             timeline, frame store, film canvas, transitions, screen corners
+src/walk/               the scroll walk and its text blocks
+src/rooms/              each room's interaction (drum, sites, brand cards, print pieces, screen light)
+src/ui/                 loader, pointer, work dialog, services sheet
+src/lib/                helpers (word reveals, four-corner pinning)
 src/styles/tokens.css   colours, type, space, depth, motion
 src/styles/components/  one file per component
-tools/                  content plugin, frame tools
-public/rooms/           frame sequences
+tools/                  content plugin, stand-in generators, screen corner tool
+public/rooms/           frame sequences and screen corners
+public/media/           reels, site pages and brand-book pages
 ```
 
 ## Deploy

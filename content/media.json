@@ -1,0 +1,58 @@
+{
+  "standIn": true,
+  "reels": [
+    {
+      "id": "halden-launch",
+      "poster": "/media/reels/halden-launch.webp",
+      "src": "/media/reels/halden-launch.mp4"
+    },
+    {
+      "id": "saffa-walk",
+      "poster": "/media/reels/saffa-walk.webp",
+      "src": "/media/reels/saffa-walk.mp4"
+    },
+    {
+      "id": "noor-founder",
+      "poster": "/media/reels/noor-founder.webp",
+      "src": "/media/reels/noor-founder.mp4"
+    },
+    {
+      "id": "kettle-motion",
+      "poster": "/media/reels/kettle-motion.webp",
+      "src": "/media/reels/kettle-motion.mp4"
+    },
+    {
+      "id": "monsoon-invite",
+      "poster": "/media/reels/monsoon-invite.webp",
+      "src": "/media/reels/monsoon-invite.mp4"
+    },
+    {
+      "id": "atlas-ads",
+      "poster": "/media/reels/atlas-ads.webp",
+      "src": "/media/reels/atlas-ads.mp4"
+    }
+  ],
+  "sites": [
+    {
+      "id": "halden-site",
+      "poster": "/media/sites/halden-site.webp",
+      "mobile": "/media/sites/halden-site-m.webp"
+    },
+    {
+      "id": "saffa-site",
+      "poster": "/media/sites/saffa-site.webp",
+      "mobile": "/media/sites/saffa-site-m.webp"
+    },
+    {
+      "id": "noor-site",
+      "poster": "/media/sites/noor-site.webp",
+      "mobile": "/media/sites/noor-site-m.webp"
+    },
+    {
+      "id": "tala-app",
+      "poster": "/media/sites/tala-app.webp",
+      "mobile": "/media/sites/tala-app-m.webp"
+    }
+  ],
+  "brand": ["/media/brand/page-1.webp", "/media/brand/page-2.webp"]
+}

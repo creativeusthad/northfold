@@ -8,9 +8,12 @@ import './styles/components/header.css';
 import './styles/components/panel.css';
 import './styles/components/loader.css';
 import './styles/walk.css';
+import './styles/rooms.css';
+import './styles/dialogs.css';
 
 import content from '../content/en.json';
 import { FrameStore, SCENES, type Manifest, type SceneKey, type Tier } from './engine/frames';
+import { Quads } from './engine/quads';
 import { Loader } from './ui/loader';
 import { Walk } from './walk/walk';
 
@@ -65,7 +68,9 @@ async function boot(): Promise<void> {
   });
   await fonts;
 
-  const walk = new Walk(store);
+  const quads = new Quads();
+  await quads.load();
+  const walk = new Walk(store, quads);
   await store.decode('arrival', 0);
   store.startBackground();
   loader.progress = 1;

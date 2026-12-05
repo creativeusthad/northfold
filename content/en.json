@@ -27,24 +27,13 @@
     "soundOn": "Sound on"
   },
   "hero": {
-    "title": [
-      "We make you known,",
-      "*and keep you remembered.*"
-    ],
+    "title": ["We make you known,", "*and keep you remembered.*"],
     "lede": "Brand, video, web and print for growing businesses. One studio designs it, films it, builds it and prints it.",
     "cta": "Start a project",
     "small": "Send us your links. We look at your brand, your content and your site, and show you what we would change first. You only pay if you go ahead.",
     "scroll": "Scroll",
-    "story": [
-      "We build you",
-      "*one story.*"
-    ],
-    "loop": [
-      "Be known.",
-      "Be seen.",
-      "Be chosen.",
-      "*Be kept.*"
-    ],
+    "story": ["We build you", "*one story.*"],
+    "loop": ["Be known.", "Be seen.", "Be chosen.", "*Be kept.*"],
     "loopHint": "Scroll, and we will show you around."
   },
   "inter": {
@@ -70,57 +59,313 @@
   },
   "rooms": {
     "brand": {
-      "title": [
-        "A brand people",
-        "*recognise in a second.*"
-      ],
+      "title": ["A brand people", "*recognise in a second.*"],
       "lede": "Logo, colours, type and the rules that hold them together, so every touchpoint looks like you.",
-      "act": "Drag the cards · click to open",
+      "act": "",
       "more": "How we build brands"
     },
     "video": {
-      "title": [
-        "Content people",
-        "*stop scrolling for.*"
-      ],
+      "title": ["Content people", "*stop scrolling for.*"],
       "lede": "Reels, ads and brand films, scripted, shot and edited in-house for every feed.",
       "act": "Drag to spin · click to watch",
       "more": "How we make content"
     },
     "web": {
-      "title": [
-        "One clear next step,",
-        "*on every screen.*"
-      ],
+      "title": ["One clear next step,", "*on every screen.*"],
       "lede": "Websites and apps that explain you in seconds and turn visitors into enquiries.",
       "act": "Drag to switch · tap to open",
       "more": "How we build sites"
     },
     "print": {
-      "title": [
-        "Something they keep",
-        "*on the shelf.*"
-      ],
+      "title": ["Something they keep", "*on the shelf.*"],
       "lede": "Packaging, brochures and print that feel as good in the hand as they look on screen.",
-      "act": "Move to turn · click to open",
+      "act": "",
       "more": "How we make print"
     }
   },
   "pick": {
     "kicker": "We built the whole story",
-    "title": [
-      "Pick",
-      "*where to start.*"
-    ],
+    "title": ["Pick", "*where to start.*"],
     "lead": "Tap what is not working. The rooms you just walked through light up as your plan.",
     "pending": "The pick board arrives in milestone 5."
   },
   "after": {
     "kicker": "After the walk",
-    "title": [
-      "Case studies, contact,",
-      "*FAQ and footer.*"
-    ],
+    "title": ["Case studies, contact,", "*FAQ and footer.*"],
     "note": "This part of the page is built in milestone 5."
+  },
+  "work": {
+    "_note": "Stand-in projects until the real work arrives. Media lives in public/media/.",
+    "labels": {
+      "want": "I want one like this",
+      "close": "Close",
+      "prev": "Previous",
+      "next": "Next",
+      "work": "Work",
+      "standIn": "Stand-in"
+    },
+    "reels": [
+      {
+        "id": "halden-launch",
+        "client": "Halden Coffee",
+        "title": "Launch reel",
+        "kicker": "Launch reel",
+        "quote": "The first sip, before the cup is even poured.",
+        "body": "Fifteen seconds that make a new roastery feel like the neighbourhood favourite."
+      },
+      {
+        "id": "saffa-walk",
+        "client": "Saffa Realty",
+        "title": "Property walk-through",
+        "kicker": "Property film",
+        "quote": "You are already choosing which room is yours.",
+        "body": "Shot at golden hour, cut for the feed, captioned in English and Arabic."
+      },
+      {
+        "id": "noor-founder",
+        "client": "Noor Clinic",
+        "title": "Founder story",
+        "kicker": "Founder-led reel",
+        "quote": "You trust her before the first appointment.",
+        "body": "One take, one honest story, and a clear reason to book."
+      },
+      {
+        "id": "kettle-motion",
+        "client": "Kettle & Co.",
+        "title": "Product in motion",
+        "kicker": "Motion graphics",
+        "quote": "A kitchen tool that suddenly looks like a gift.",
+        "body": "Animated from the product files, so no studio shoot was needed."
+      },
+      {
+        "id": "monsoon-invite",
+        "client": "Monsoon Fest",
+        "title": "Animated invite",
+        "kicker": "Event invitation",
+        "quote": "The date goes in the calendar before the video ends.",
+        "body": "A thirty-second invitation in five languages, from one edit."
+      },
+      {
+        "id": "atlas-ads",
+        "client": "Atlas Gym",
+        "title": "Ad series",
+        "kicker": "Paid social",
+        "quote": "Monday motivation that actually gets people through the door.",
+        "body": "Six cut-downs tested against each other, and the winner scaled."
+      }
+    ],
+    "sites": [
+      {
+        "id": "halden-site",
+        "name": "haldencoffee.com",
+        "kind": "Café and roastery",
+        "quote": "You can almost smell the beans.",
+        "body": "Menu, story and online orders, each three taps from the front page.",
+        "brand": "Halden Coffee"
+      },
+      {
+        "id": "saffa-site",
+        "name": "saffarealty.ae",
+        "kind": "Real estate",
+        "quote": "Every listing feels like a private viewing.",
+        "body": "Large photos, calm pages and one clear button: book a visit.",
+        "brand": "Saffa Realty"
+      },
+      {
+        "id": "noor-site",
+        "name": "noorclinic.in",
+        "kind": "Clinic",
+        "quote": "Calm from the first second, like walking into a good clinic.",
+        "body": "Treatments explained plainly, prices up front, booking in one step.",
+        "brand": "Noor Clinic"
+      },
+      {
+        "id": "tala-app",
+        "name": "Tala",
+        "kind": "Booking app",
+        "quote": "An app that explains itself.",
+        "body": "Designed for iPhone and Android, tested with real customers before a line of code.",
+        "brand": "Tala"
+      }
+    ]
+  },
+  "brandRoom": {
+    "hint": "Grab a card · move it",
+    "sample": "Halden Coffee",
+    "cards": ["Logo", "Colour", "Type", "Stationery"],
+    "role": "Founder",
+    "try": "Try it · type your business, watch it become a brand",
+    "place": "Your business name",
+    "send": "Make it",
+    "cols": ["Name", "Mark", "Colour", "Ready"],
+    "stage": ["Choosing the type", "Drawing the mark", "Picking the colours", "Ready to launch"],
+    "log": "Every choice explained",
+    "caption": "From a real brand book"
+  },
+  "printRoom": {
+    "hint": "Grab one · move it",
+    "labels": ["Business card", "Brochure", "Label", "Packaging", "Poster"],
+    "card": {
+      "name": "Maya Rahman",
+      "role": "Head roaster",
+      "line": "hello@haldencoffee.com"
+    },
+    "brochure": {
+      "title": "Slow coffee,",
+      "em": "fast mornings.",
+      "note": "Trifold · three panels"
+    },
+    "label": {
+      "top": "Single origin",
+      "no": "No. 07",
+      "origin": "Wayanad, Kerala",
+      "weight": "250 g"
+    },
+    "box": {
+      "title": "House blend",
+      "note": "Gift box · foil logo"
+    },
+    "poster": {
+      "title": "Open late,",
+      "em": "every Friday.",
+      "note": "A2 · risograph"
+    },
+    "press": "On press"
+  },
+  "web": {
+    "tag": "Live"
+  },
+  "services": {
+    "ours": "All of it, made in-house.",
+    "start": "Start a project",
+    "close": "Close",
+    "ev": "Send us your links and a few lines about the project. We come back with a plan and a price, and you decide.",
+    "brand": {
+      "k": "01 Brand identity",
+      "h": "Nobody remembers a business *they cannot picture.*",
+      "p": [
+        "People decide whether to trust a business in a glance. A clear identity makes that glance count.",
+        "The work is everything that makes you recognisable: the name, the mark, the colours and the rules that hold them together."
+      ],
+      "items": [
+        [
+          "Discovery",
+          "We learn your market, your customers and the people you compete with, and agree what the brand has to say."
+        ],
+        [
+          "Naming",
+          "When you need one: a shortlist of names, checked for clashes, with the thinking behind each."
+        ],
+        [
+          "Logo and mark",
+          "A wordmark and a symbol that work as a tiny app icon and on the side of a building."
+        ],
+        [
+          "Colour and type",
+          "A palette and a type pairing with clear rules, so everything you make looks like it belongs together."
+        ],
+        [
+          "Brand voice",
+          "How you sound, with words to use and words to avoid, in every language you speak to customers in."
+        ],
+        [
+          "Stationery and templates",
+          "Cards, letterheads, invoices, social templates and slide decks, ready to use."
+        ],
+        ["Brand guidelines", "One clear book that any designer or printer can follow."],
+        [
+          "Rollout",
+          "Signage, uniforms, vehicles and the details people only notice when they are wrong."
+        ]
+      ],
+      "end": "A brand people *recognise in a second.*"
+    },
+    "video": {
+      "k": "02 Content, motion, video",
+      "h": "Nobody stops for *a video they have seen before.*",
+      "p": [
+        "Attention is won in the first second and kept by a story worth finishing.",
+        "We plan, shoot, animate and edit in-house, then cut every piece for the feed it lives in."
+      ],
+      "items": [
+        ["The idea", "One thought your customer cares about, said in the first second."],
+        [
+          "Scripts and storyboards",
+          "Every hook and every line written before anyone presses record."
+        ],
+        ["Filming", "Brand films, product shoots and reels, on location or in the studio."],
+        [
+          "Motion graphics",
+          "Logos, products and ideas animated, when a camera is not the right tool."
+        ],
+        [
+          "Editing",
+          "Cut for every feed, with captions and sound. Footage you already have: send it, we cut it."
+        ],
+        [
+          "Every language",
+          "Subtitles and voice-overs in Arabic, English, Malayalam, Hindi, Urdu and Kannada."
+        ],
+        ["Social content", "A monthly plan, the posts and the publishing, as much as you hand us."],
+        ["Paid campaigns", "Ads set up and tested, with the budget moved to what brings enquiries."]
+      ],
+      "end": "Content people *stop scrolling for.*"
+    },
+    "web": {
+      "k": "03 Web and app",
+      "h": "Nobody enquires on *a site they cannot follow.*",
+      "p": [
+        "A website has one job: make the next step obvious. Everything else is decoration.",
+        "We design sites and apps around the questions your customers ask, in the order they ask them."
+      ],
+      "items": [
+        ["Structure", "What each page must answer, in the order your customers ask it."],
+        ["UX and wireframes", "Every screen planned before any of it is designed."],
+        ["Interface design", "Designed in Figma, page by page, phone first."],
+        ["Copy", "Clear words for every page and button, in every language you need."],
+        [
+          "Prototypes",
+          "Clickable prototypes, tested with real customers before anything is built."
+        ],
+        ["App design", "Booking, ordering and member apps, designed for iPhone and Android."],
+        ["Design systems", "Components and rules your developers can build from without guessing."],
+        [
+          "Handover",
+          "Files, specs and assets prepared for your developers, or for the team we bring in."
+        ]
+      ],
+      "end": "One clear next step, *on every screen.*"
+    },
+    "print": {
+      "k": "04 Print and packaging",
+      "h": "Nobody keeps *something that feels cheap.*",
+      "p": [
+        "Print is the part of a brand people hold, keep and show to someone else.",
+        "We design it, prepare it for press and see it through to the delivered box."
+      ],
+      "items": [
+        ["Packaging design", "Boxes, bags, labels and sleeves that stand out on a crowded shelf."],
+        [
+          "Structure and finishes",
+          "Dielines, foils, embossing and the paper that makes it feel right."
+        ],
+        [
+          "Brochures and company profiles",
+          "Long documents people actually read, laid out page by page."
+        ],
+        ["Publications", "Magazines, newsletters and reports, in any language and script."],
+        ["Signage and posters", "Large formats that work from across the street."],
+        [
+          "Menus and stationery",
+          "The everyday pieces, designed with the same care as the big ones."
+        ],
+        [
+          "Print management",
+          "We brief the printer, check the proofs and stand at the press when it matters."
+        ],
+        ["Samples", "A physical proof in your hands before the full run."]
+      ],
+      "end": "Something they keep *on the shelf.*"
+    }
   }
 }

@@ -31,6 +31,11 @@ export class Pointer {
     });
   }
 
+  /** The pointer as it is now, -1..1 on each axis (0 when the device has no fine pointer). */
+  get raw(): { x: number; y: number } {
+    return { x: this.tx, y: this.ty };
+  }
+
   /** Eased pointer position, -1..1 on each axis (0 when the device has no fine pointer). */
   get pos(): { x: number; y: number } {
     return { x: this.x, y: this.y };

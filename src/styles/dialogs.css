@@ -1,0 +1,510 @@
+/*
+ * The work dialog (#xp) and the services sheet (#svc). Measured from the reference.
+ */
+dialog {
+  color: inherit;
+}
+
+/* ---------- Work dialog ---------- */
+#xp {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #fff;
+  background: rgb(15 12 10 / 0.96);
+}
+
+#xp::backdrop {
+  background: rgb(7 5 4 / 0.7);
+}
+
+#xp[open] {
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  animation: xpIn 0.5s var(--out);
+}
+
+@keyframes xpIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.xp-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 56px);
+  height: 100%;
+  padding: clamp(60px, 9vh, 96px) clamp(24px, 4vw, 80px);
+}
+
+.xp.reels .xp-in {
+  grid-template-columns: auto minmax(320px, 520px);
+  justify-content: center;
+}
+
+.xp-m {
+  position: relative;
+  width: 100%;
+  max-height: 80vh;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #000;
+  box-shadow: var(--e3);
+}
+
+.xp.reels .xp-m {
+  width: auto;
+  height: min(78vh, 820px);
+  aspect-ratio: 9 / 16;
+}
+
+.xp-m img,
+.xp-m video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.xp-m video {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.xp-m video.on {
+  opacity: 1;
+}
+
+.xp-t {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.xp-k {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--o);
+}
+
+.xp-h {
+  font: 400 clamp(30px, 3vw, 52px) / 1.04 var(--f-serif);
+  letter-spacing: var(--serif-track);
+  color: var(--hw);
+}
+
+.xp-q {
+  font: italic 400 19px/1.4 var(--f-serif);
+  color: #fff;
+}
+
+.xp-b {
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.xp-t .row {
+  margin-top: 6px;
+}
+
+.xp-n {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgb(255 255 255 / 0.4);
+}
+
+.xp-x,
+.xp-p,
+.xp-nx {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font: 300 26px/1 var(--f-ui);
+  color: #fff;
+  background: rgb(22 17 14 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  transition: background 0.3s;
+}
+
+.xp-x:hover,
+.xp-p:hover,
+.xp-nx:hover {
+  background: var(--o);
+}
+
+.xp-x:focus-visible,
+.xp-p:focus-visible,
+.xp-nx:focus-visible {
+  outline: 2px solid var(--o);
+  outline-offset: 3px;
+}
+
+.xp-x {
+  top: 18px;
+  right: 18px;
+}
+
+.xp-p {
+  left: 18px;
+  top: 50%;
+  margin-top: -24px;
+}
+
+.xp-nx {
+  right: 18px;
+  top: 50%;
+  margin-top: -24px;
+}
+
+@media (max-width: 820px) {
+  .xp-in,
+  .xp.reels .xp-in {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    height: 100%;
+    padding: 64px 18px calc(86px + env(safe-area-inset-bottom));
+    overflow: auto;
+  }
+  .xp-m {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .xp.reels .xp-m {
+    align-self: center;
+    width: auto;
+    height: 52vh;
+  }
+  .xp-t {
+    gap: 12px;
+  }
+  .xp-h {
+    font-size: 30px;
+  }
+  .xp-q {
+    font-size: 17px;
+  }
+  .xp-b {
+    font-size: 15px;
+  }
+  .xp-x,
+  .xp-p,
+  .xp-nx {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+  .xp-x {
+    right: 12px;
+  }
+  .xp-nx {
+    right: 64px;
+  }
+  .xp-p {
+    left: auto;
+    right: 116px;
+  }
+}
+
+/* ---------- Services sheet ---------- */
+#svc {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  color: var(--ink);
+  background: transparent;
+}
+
+#svc::backdrop {
+  background: rgb(10 7 5 / 0.74);
+}
+
+#svc[open]::backdrop {
+  animation: svBg 0.5s ease both;
+}
+
+#svc .sv-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(20px, 4vh);
+  bottom: 0;
+  width: min(940px, 100%);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 34px 34px 0 0;
+  background: var(--iv);
+  box-shadow: 0 -30px 80px -30px rgb(0 0 0 / 0.6);
+}
+
+#svc[open] .sv-in {
+  animation: svIn 0.62s var(--xo) both;
+}
+
+#svc .sv-sc {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+  scrollbar-width: thin;
+}
+
+#svc .sv-c {
+  padding: 84px 64px 76px;
+}
+
+#svc .sv-x {
+  position: absolute;
+  top: 16px;
+  right: 26px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font: 400 24px/1 var(--f-ui);
+  color: var(--iv);
+  background: var(--ink);
+  transition:
+    background 0.25s,
+    scale 0.25s var(--xo);
+}
+
+#svc .sv-x:hover {
+  background: var(--o);
+  scale: 1.06;
+}
+
+#svc .sv-x:focus-visible,
+#svc .pill:focus-visible {
+  outline: 2px solid var(--o);
+  outline-offset: 3px;
+}
+
+#svc .sv-hd {
+  max-width: 690px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+#svc .sv-k {
+  margin: 0 0 18px;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #dc4a06;
+}
+
+#svc .sv-h {
+  margin: 0 0 26px;
+  font: 400 58px/1.02 var(--f-serif);
+  letter-spacing: var(--serif-track);
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+#svc .sv-h em,
+#svc .sv-end em {
+  font-style: italic;
+  color: #dc4a06;
+}
+
+#svc .sv-p {
+  max-width: 54ch;
+  margin: 0 auto 12px;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: rgb(22 17 14 / 0.8);
+}
+
+#svc .sv-ours {
+  margin: 52px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+#svc .sv-ours i {
+  display: block;
+  width: 1.5px;
+  height: 38px;
+  margin: 0 auto 18px;
+  background: var(--o);
+}
+
+#svc .sv-list {
+  max-width: 650px;
+  margin: 30px auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+#svc .sv-list li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  column-gap: 14px;
+  padding: 20px 0;
+  border-top: 1px solid rgb(22 17 14 / 0.13);
+  animation: svLi 0.5s ease-out both;
+  animation-delay: calc(0.22s + var(--i) * 45ms);
+}
+
+#svc .sv-list li:last-child {
+  border-bottom: 1px solid rgb(22 17 14 / 0.13);
+}
+
+#svc .sv-list b {
+  padding-top: 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #dc4a06;
+}
+
+#svc .sv-list h3 {
+  margin: 0 0 6px;
+  font: 400 27px/1.1 var(--f-serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+#svc .sv-list p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: rgb(22 17 14 / 0.76);
+}
+
+#svc .sv-ft {
+  max-width: 690px;
+  margin: 58px auto 0;
+  text-align: center;
+}
+
+#svc .sv-end {
+  margin: 0 0 28px;
+  font: 400 40px/1.08 var(--f-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+#svc .sv-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+#svc .sv-ev {
+  max-width: 48ch;
+  margin: 18px auto 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgb(22 17 14 / 0.72);
+}
+
+@keyframes svIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes svBg {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes svLi {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  #svc .sv-in {
+    top: calc(10px + env(safe-area-inset-top));
+    border-radius: 26px 26px 0 0;
+  }
+  #svc .sv-c {
+    padding: 66px 22px calc(44px + env(safe-area-inset-bottom));
+  }
+  #svc .sv-x {
+    top: 10px;
+    right: 10px;
+  }
+  #svc .sv-h {
+    margin-bottom: 20px;
+    font-size: 38px;
+  }
+  #svc .sv-p {
+    font-size: 16px;
+  }
+  #svc .sv-ours {
+    margin-top: 40px;
+  }
+  #svc .sv-list li {
+    grid-template-columns: 34px 1fr;
+    column-gap: 10px;
+    padding: 17px 0;
+  }
+  #svc .sv-list h3 {
+    font-size: 23px;
+  }
+  #svc .sv-list p {
+    font-size: 15px;
+  }
+  #svc .sv-end {
+    font-size: 30px;
+  }
+  #svc .sv-row .pill {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xp[open],
+  #svc[open] .sv-in,
+  #svc[open]::backdrop,
+  #svc .sv-list li {
+    animation: none;
+  }
+}

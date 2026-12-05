@@ -91,6 +91,10 @@
       <i class="vig"></i>
     </div>
 
+    <!-- Light on the screens in the renders, then the rooms' interactive pieces. -->
+    <div id="glows" aria-hidden="true"></div>
+    <div id="work"></div>
+
     <!-- Words of the walk, fixed over the stage. Shown and hidden by the timeline. -->
     <main id="top">
       <div id="copy">
@@ -125,9 +129,8 @@
           <div class="glass">
             <h2 id="room-brand" class="d1 panel" data-words>{{ rooms.brand.title | headline }}</h2>
             <p class="lede fd" style="--fi: 0">{{ rooms.brand.lede }}</p>
-            <p class="act fd" style="--fi: 1">{{ rooms.brand.act }}</p>
             <div class="row fd" style="--fi: 2">
-              <button type="button" class="pill ghost big">
+              <button type="button" class="pill ghost big" data-svc="brand">
                 {{ rooms.brand.more }} <i aria-hidden="true">↗</i>
               </button>
             </div>
@@ -145,7 +148,7 @@
             <p class="lede fd" style="--fi: 0">{{ rooms.video.lede }}</p>
             <p class="act fd" style="--fi: 1">{{ rooms.video.act }}</p>
             <div class="row fd" style="--fi: 2">
-              <button type="button" class="pill ghost big">
+              <button type="button" class="pill ghost big" data-svc="video">
                 {{ rooms.video.more }} <i aria-hidden="true">↗</i>
               </button>
             </div>
@@ -163,7 +166,7 @@
             <p class="lede fd" style="--fi: 0">{{ rooms.web.lede }}</p>
             <p class="act fd" style="--fi: 1">{{ rooms.web.act }}</p>
             <div class="row fd" style="--fi: 2">
-              <button type="button" class="pill ghost big">
+              <button type="button" class="pill ghost big" data-svc="web">
                 {{ rooms.web.more }} <i aria-hidden="true">↗</i>
               </button>
             </div>
@@ -179,9 +182,8 @@
           <div class="glass">
             <h2 id="room-print" class="d1 panel" data-words>{{ rooms.print.title | headline }}</h2>
             <p class="lede fd" style="--fi: 0">{{ rooms.print.lede }}</p>
-            <p class="act fd" style="--fi: 1">{{ rooms.print.act }}</p>
             <div class="row fd" style="--fi: 2">
-              <button type="button" class="pill ghost big">
+              <button type="button" class="pill ghost big" data-svc="print">
                 {{ rooms.print.more }} <i aria-hidden="true">↗</i>
               </button>
             </div>

@@ -4,7 +4,9 @@
 They let the scroll engine be built and tested before the real renders exist.
 Each scene fakes a slow camera push into a simple room so scrubbing shows motion.
 
-Output: public/rooms/<scene>/<tier>/NNN.webp and public/rooms/manifest.json
+Output: public/rooms/<scene>/<tier>/NNN.webp, public/rooms/manifest.json and
+        public/rooms/quads.json (the corners of every screen in every frame, so interface pieces
+        can be pinned onto the screens in the room; real renders get theirs from tools/corners.html)
 Tiers:  d = 1920x1080 (desktop), v = 1080x1920 (phone and tablet), s = 640x360 preview (14 frames)
 
 Usage:  python3 tools/placeholders.py [--out public/rooms]
@@ -39,6 +41,21 @@ SCENES = [
 ]
 
 TIERS = {'d': (1920, 1080), 'v': (1080, 1920)}
+
+# Screens in the rooms, in room units: centre x, y, z, width, height, yaw in degrees (positive
+# turns the screen to face left). Separate placements for landscape (d) and portrait (v) frames.
+SCREENS: dict[str, dict[str, dict[str, tuple[float, float, float, float, float, float]]]] = {
+    'brand': {
+        'screen': {'d': (0.42, -0.08, 6.0, 1.3, 0.74, 12), 'v': (0.0, -0.3, 6.0, 1.3, 0.74, 8)},
+    },
+    'web': {
+        'laptop': {'d': (0.78, 0.26, 4.4, 0.8, 0.5, 18), 'v': (-0.14, 0.24, 4.4, 0.8, 0.5, 12)},
+        'phone': {'d': (1.38, 0.36, 4.3, 0.19, 0.38, 10), 'v': (0.5, 0.34, 4.3, 0.19, 0.38, 8)},
+    },
+    'print': {
+        'screen': {'d': (0.26, -0.56, 6.2, 1.4, 0.8, 0), 'v': (0.0, -0.56, 6.2, 1.4, 0.8, 0)},
+    },
+}
 PREVIEW = (640, 360)
 PREVIEW_FRAMES = 14
 ORANGE = (255, 90, 15)
@@ -65,8 +82,18 @@ def gradient(w: int, h: int, top, bottom) -> Image.Image:
     return col.resize((w, h))
 
 
-def render(scene: Scene, t: float, w: int, h: int, index: int) -> Image.Image:
-    """t in [0, 1]: progress of the fake camera move."""
+def screen_corners(spec, project) -> list[tuple[float, float]]:
+    """The 4 projected corners (top-left, top-right, bottom-right, bottom-left) of a screen."""
+    cx, cy, cz, sw, sh, yaw = spec
+    a = math.radians(yaw)
+    out = []
+    for lx, ly in ((-sw / 2, -sh / 2), (sw / 2, -sh / 2), (sw / 2, sh / 2), (-sw / 2, sh / 2)):
+        out.append(project(cx + lx * math.cos(a), cy + ly, cz + lx * math.sin(a)))
+    return out
+
+
+def render(scene: Scene, t: float, w: int, h: int, index: int, tier: str = 'd') -> tuple[Image.Image, dict]:
+    """t in [0, 1]: progress of the fake camera move. Returns the frame and its screen corners."""
     img = gradient(w, h, scene.top, scene.bottom)
     d = ImageDraw.Draw(img, 'RGBA')
     ease = 1 - (1 - t) ** 2  # slows into the end, like the real moves should
@@ -113,15 +140,9 @@ def render(scene: Scene, t: float, w: int, h: int, index: int) -> Image.Image:
             x = -2.2 + i * 0.55
             d.line([project(x, 0.3, 5.5), project(x, 1.0, 5.5)], fill=line_strong, width=3)
     elif scene.kind == 'desk':
-        p0 = project(-1.4, 0.55, 4.0)
-        p1 = project(1.4, 0.62, 4.0)
+        p0 = project(-1.0 if tier == 'd' else -1.4, 0.55, 4.2)
+        p1 = project(2.4 if tier == 'd' else 1.4, 0.62, 4.2)
         d.rectangle([p0, p1], fill=(120, 90, 60, 150))
-        lap0 = project(-0.6, 0.05, 4.4)
-        lap1 = project(0.2, 0.55, 4.4)
-        d.rectangle([lap0, lap1], fill=(60, 62, 64, 230), outline=line_strong, width=2)
-        ph0 = project(0.5, 0.2, 4.3)
-        ph1 = project(0.72, 0.55, 4.3)
-        d.rounded_rectangle([ph0, ph1], radius=6, fill=(60, 62, 64, 230), outline=line_strong, width=2)
     elif scene.kind == 'shelves':
         for i in range(5):
             y = -1.2 + i * 0.55
@@ -132,9 +153,32 @@ def render(scene: Scene, t: float, w: int, h: int, index: int) -> Image.Image:
                 q1 = project(bx + 0.35, y, 7.0)
                 d.rectangle([q0, q1], fill=(*IVORY, 26 + (i * j) % 5 * 8))
 
-    # The one orange object every room should have.
-    o0 = project(1.2, 0.6, 5.2 if scene.kind != 'portal' else 9.0)
-    o1 = project(1.7, 1.2, 5.2 if scene.kind != 'portal' else 9.0)
+    # Screens: a dark bezel, a cool face, and for the laptop a keyboard deck.
+    quads: dict[str, list[list[float]]] = {}
+    for name, specs in SCREENS.get(scene.key, {}).items():
+        spec = specs[tier]
+        cx, cy, cz, sw, sh, yaw = spec
+        bez = 0.05 if name != 'phone' else 0.025
+        outer = screen_corners((cx, cy, cz, sw + bez * 2, sh + bez * 2, yaw), project)
+        face = screen_corners(spec, project)
+        if name == 'laptop':
+            a = math.radians(yaw)
+            deck = []
+            for lx, dz in ((-sw / 2 - bez, 0.0), (sw / 2 + bez, 0.0), (sw / 2 + bez, -0.42), (-sw / 2 - bez, -0.42)):
+                deck.append(project(cx + lx * math.cos(a), cy + sh / 2 + bez, cz + lx * math.sin(a) + dz))
+            d.polygon(deck, fill=(48, 50, 54, 235), outline=line_strong)
+        if name == 'screen' and scene.key == 'brand':
+            # a slim stand under the studio screen
+            foot = project(cx, cy + sh / 2 + bez, cz)
+            base = project(cx, 0.62, cz)
+            d.line([foot, base], fill=(40, 40, 44, 255), width=max(3, int(w * 0.004)))
+        d.polygon(outer, fill=(18, 19, 22, 255))
+        d.polygon(face, fill=(44, 52, 62, 255), outline=(*IVORY, 70))
+        quads[name] = [[round(x, 1), round(y, 1)] for x, y in face]
+
+    # The one orange object every room should have (kept low and to the left, under the panel).
+    o0 = project(-2.0, 0.7, 5.2 if scene.kind != 'portal' else 9.0)
+    o1 = project(-1.6, 1.25, 5.2 if scene.kind != 'portal' else 9.0)
     d.rectangle([o0, o1], fill=(*ORANGE, 220))
 
     # Labels.
@@ -146,7 +190,7 @@ def render(scene: Scene, t: float, w: int, h: int, index: int) -> Image.Image:
     d.text((pad, base), f'{index:03d} / {scene.frames - 1:03d}', font=font(int(18 * s)), fill=(*IVORY, 110))
     bar_w = int((w - 2 * pad) * t)
     d.rectangle([pad, base + int(30 * s), pad + bar_w, base + int(32 * s)], fill=(*ORANGE, 200))
-    return img
+    return img, quads
 
 
 def main() -> None:
@@ -156,18 +200,22 @@ def main() -> None:
     args = ap.parse_args()
     out = os.path.abspath(args.out)
     manifest: dict[str, dict] = {'version': 1, 'standIn': True, 'scenes': {}}
+    quads: dict[str, dict] = {'version': 1, 'standIn': True, 'scenes': {}}
     for scene in SCENES:
         for tier, (w, h) in TIERS.items():
             folder = os.path.join(out, scene.key, tier)
             os.makedirs(folder, exist_ok=True)
             for i in range(scene.frames):
                 t = i / (scene.frames - 1)
-                render(scene, t, w, h, i).save(os.path.join(folder, f'{i:03d}.webp'), quality=args.quality, method=4)
+                img, q = render(scene, t, w, h, i, tier)
+                img.save(os.path.join(folder, f'{i:03d}.webp'), quality=args.quality, method=4)
+                for name, pts in q.items():
+                    quads['scenes'].setdefault(scene.key, {}).setdefault(name, {}).setdefault(tier, []).append(pts)
         folder = os.path.join(out, scene.key, 's')
         os.makedirs(folder, exist_ok=True)
         for k in range(PREVIEW_FRAMES):
             i = round(k * (scene.frames - 1) / (PREVIEW_FRAMES - 1))
-            render(scene, i / (scene.frames - 1), *PREVIEW, i).save(os.path.join(folder, f'{k:03d}.webp'), quality=args.quality, method=4)
+            render(scene, i / (scene.frames - 1), *PREVIEW, i)[0].save(os.path.join(folder, f'{k:03d}.webp'), quality=args.quality, method=4)
         manifest['scenes'][scene.key] = {
             'label': scene.label,
             'tiers': {
@@ -179,7 +227,9 @@ def main() -> None:
         print(f'{scene.key}: {scene.frames} frames x 2 tiers + {PREVIEW_FRAMES} previews')
     with open(os.path.join(out, 'manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=2)
-    print('manifest written')
+    with open(os.path.join(out, 'quads.json'), 'w') as f:
+        json.dump(quads, f, separators=(',', ':'))
+    print('manifest and quads written')
 
 
 if __name__ == '__main__':

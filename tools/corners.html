@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Northfold · screen corner tool</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --o: #ff5a0f;
+        --ink: #16110e;
+        --iv: #f6f2ea;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #0f0c0a;
+        color: var(--iv);
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        height: 100vh;
+      }
+      header,
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 14px;
+        background: #1b1511;
+        border-bottom: 1px solid #2c241e;
+      }
+      footer {
+        border: 0;
+        border-top: 1px solid #2c241e;
+      }
+      label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        color: #c9bfb2;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        color: var(--iv);
+        background: #2a221d;
+        border: 1px solid #3a3029;
+        border-radius: 6px;
+        padding: 5px 9px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button.pri {
+        background: var(--o);
+        color: var(--ink);
+        border-color: var(--o);
+        font-weight: 600;
+      }
+      #wrap {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+      }
+      canvas {
+        max-width: 100%;
+        max-height: 100%;
+        cursor: crosshair;
+      }
+      #frame {
+        flex: 1;
+        min-width: 240px;
+      }
+      #keys {
+        font:
+          12px/1 ui-monospace,
+          monospace;
+        color: #c9bfb2;
+      }
+      #keys b {
+        color: var(--o);
+      }
+      .help {
+        color: #9d9186;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <label
+        >Scene
+        <select id="scene"></select
+      ></label>
+      <label
+        >Tier
+        <select id="tier">
+          <option value="d">d · 1920 × 1080</option>
+          <option value="v">v · 1080 × 1920</option>
+        </select></label
+      >
+      <label>Screen <input id="name" value="screen" size="10" /></label>
+      <button id="load">Load saved corners</button>
+      <span class="help">
+        Click the four corners in order: top-left, top-right, bottom-right, bottom-left. Drag a
+        corner to adjust it. Set corners on a few frames; the frames between are filled in.
+      </span>
+    </header>
+    <div id="wrap"><canvas id="cv"></canvas></div>
+    <footer>
+      <button id="prev">‹</button>
+      <input id="frame" type="range" min="0" value="0" />
+      <button id="next">›</button>
+      <span id="fi">0 / 0</span>
+      <button id="play">Play</button>
+      <button id="key">Set corners on this frame</button>
+      <button id="del">Remove this frame's corners</button>
+      <span id="keys"></span>
+      <button class="pri" id="export">Download quads.json</button>
+    </footer>
+    <script type="module">
+      const $ = (s) => document.querySelector(s);
+      const cv = $('#cv');
+      const ctx = cv.getContext('2d');
+      const manifest = await fetch('/rooms/manifest.json').then((r) => r.json());
+      let saved = { version: 1, scenes: {} };
+      try {
+        saved = await fetch('/rooms/quads.json').then((r) => r.json());
+      } catch {
+        /* none yet */
+      }
+      for (const k of Object.keys(manifest.scenes)) $('#scene').add(new Option(k, k));
+
+      let scene = $('#scene').value;
+      let tier = 'd';
+      let n = 1;
+      let i = 0;
+      let img = null;
+      let keys = new Map(); // frame -> 4 points
+      let draft = []; // points being clicked on the current frame
+      let dragIdx = -1;
+      let playing = false;
+      const cache = new Map();
+
+      const url = (f) => `/rooms/${scene}/${tier}/${String(f).padStart(3, '0')}.webp`;
+      function load(f) {
+        const u = url(f);
+        if (cache.has(u)) return cache.get(u);
+        const p = new Promise((res) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = () => res(null);
+          im.src = u;
+        });
+        cache.set(u, p);
+        return p;
+      }
+
+      /** The quad at frame f: a key, or the straight-line blend of the keys either side. */
+      function quadAt(f) {
+        if (keys.has(f)) return keys.get(f);
+        const ks = [...keys.keys()].sort((a, b) => a - b);
+        if (!ks.length) return null;
+        if (f <= ks[0]) return keys.get(ks[0]);
+        if (f >= ks[ks.length - 1]) return keys.get(ks[ks.length - 1]);
+        let a = ks[0];
+        let b = ks[ks.length - 1];
+        for (const k of ks) {
+          if (k <= f) a = k;
+          if (k >= f) {
+            b = k;
+            break;
+          }
+        }
+        const t = (f - a) / (b - a);
+        return keys
+          .get(a)
+          .map((p, j) => [
+            p[0] + (keys.get(b)[j][0] - p[0]) * t,
+            p[1] + (keys.get(b)[j][1] - p[1]) * t,
+          ]);
+      }
+
+      function reset() {
+        scene = $('#scene').value;
+        tier = $('#tier').value;
+        const info = manifest.scenes[scene].tiers[tier];
+        n = info.count;
+        cv.width = info.w;
+        cv.height = info.h;
+        $('#frame').max = String(n - 1);
+        keys = new Map();
+        draft = [];
+        go(0);
+      }
+
+      async function go(f) {
+        i = Math.max(0, Math.min(n - 1, f));
+        $('#frame').value = String(i);
+        $('#fi').textContent = `${i} / ${n - 1}`;
+        img = await load(i);
+        load(i + 1);
+        draw();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        if (img) ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        const q = draft.length ? draft : quadAt(i);
+        if (q) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = keys.has(i) ? '#ff5a0f' : '#ffd2b5';
+          ctx.setLineDash(keys.has(i) || draft.length ? [] : [10, 8]);
+          ctx.beginPath();
+          q.forEach((p, j) => (j ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+          if (q.length === 4) ctx.closePath();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          q.forEach((p, j) => {
+            ctx.fillStyle = '#ff5a0f';
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#16110e';
+            ctx.font = 'bold 12px system-ui';
+            ctx.fillText(['TL', 'TR', 'BR', 'BL'][j], p[0] - 8, p[1] + 4);
+          });
+        }
+        $('#keys').innerHTML =
+          'Frames with corners: ' +
+          ([...keys.keys()]
+            .sort((a, b) => a - b)
+            .map((k) => (k === i ? `<b>${k}</b>` : k))
+            .join(', ') || 'none');
+      }
+
+      const pos = (e) => {
+        const r = cv.getBoundingClientRect();
+        return [
+          ((e.clientX - r.left) / r.width) * cv.width,
+          ((e.clientY - r.top) / r.height) * cv.height,
+        ];
+      };
+
+      cv.addEventListener('pointerdown', (e) => {
+        const p = pos(e);
+        const q = keys.get(i);
+        if (q) {
+          dragIdx = q.findIndex((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) < 18);
+          if (dragIdx >= 0) {
+            cv.setPointerCapture(e.pointerId);
+            return;
+          }
+        }
+        draft.push(p);
+        if (draft.length === 4) {
+          keys.set(i, draft);
+          draft = [];
+        }
+        draw();
+      });
+      cv.addEventListener('pointermove', (e) => {
+        if (dragIdx < 0) return;
+        keys.get(i)[dragIdx] = pos(e);
+        draw();
+      });
+      cv.addEventListener('pointerup', () => (dragIdx = -1));
+
+      $('#scene').addEventListener('change', reset);
+      $('#tier').addEventListener('change', reset);
+      $('#frame').addEventListener('input', (e) => go(+e.target.value));
+      $('#prev').addEventListener('click', () => go(i - 1));
+      $('#next').addEventListener('click', () => go(i + 1));
+      $('#key').addEventListener('click', () => {
+        const q = quadAt(i);
+        if (q)
+          keys.set(
+            i,
+            q.map((p) => [...p]),
+          );
+        draw();
+      });
+      $('#del').addEventListener('click', () => {
+        keys.delete(i);
+        draft = [];
+        draw();
+      });
+      $('#load').addEventListener('click', () => {
+        const list = saved.scenes?.[scene]?.[$('#name').value]?.[tier];
+        keys = new Map();
+        if (list)
+          for (let f = 0; f < list.length; f += 8)
+            keys.set(
+              f,
+              list[f].map((p) => [...p]),
+            );
+        if (list)
+          keys.set(
+            list.length - 1,
+            list[list.length - 1].map((p) => [...p]),
+          );
+        draw();
+      });
+      $('#play').addEventListener('click', async () => {
+        playing = !playing;
+        $('#play').textContent = playing ? 'Stop' : 'Play';
+        while (playing) {
+          await go((i + 1) % n);
+          await new Promise((r) => setTimeout(r, 40));
+        }
+      });
+      addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+        if (e.key === 'ArrowRight') go(i + 1);
+        if (e.key === 'ArrowLeft') go(i - 1);
+      });
+      $('#export').addEventListener('click', () => {
+        if (!keys.size) return alert('Set corners on at least one frame first.');
+        const name = $('#name').value.trim() || 'screen';
+        const list = [];
+        for (let f = 0; f < n; f++)
+          list.push(quadAt(f).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]));
+        const out = structuredClone(saved);
+        delete out.standIn;
+        out.scenes ??= {};
+        out.scenes[scene] ??= {};
+        out.scenes[scene][name] ??= {};
+        out.scenes[scene][name][tier] = list;
+        saved = out;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+        a.download = 'quads.json';
+        a.click();
+      });
+      reset();
+    </script>
+  </body>
+</html>

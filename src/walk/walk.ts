@@ -6,8 +6,12 @@ import Lenis from 'lenis';
 import { Film, LOOK_PAD, type FilmState } from '../engine/film';
 import { SCENES, type FrameStore, type SceneKey } from '../engine/frames';
 import { Fx, type FxMode, type Look } from '../engine/fx';
+import type { Quads } from '../engine/quads';
 import { clamp, smooth, Timeline, type Seg } from '../engine/timeline';
+import { Rooms } from '../rooms/rooms';
 import { Pointer } from '../ui/pointer';
+import { ServicesSheet } from '../ui/services';
+import { WorkDialog } from '../ui/workDialog';
 import { Blocks } from './blocks';
 
 /* Which transition each chapter change uses (matched to the reference). */
@@ -26,25 +30,36 @@ export class Walk {
   private lenis: Lenis;
   private track: HTMLElement;
   private root = document.documentElement;
+  private rooms: Rooms;
   private pc = 0;
   private lastJourney = '';
+  private lastT = 0;
+  private cut = false;
+  private cutFade = '';
 
-  constructor(store: FrameStore) {
+  constructor(store: FrameStore, quads: Quads) {
     this.store = store;
     const phone = store.tier === 'v';
     this.timeline = new Timeline(phone);
-    const stage = document.getElementById('stage') as HTMLElement;
     this.film = new Film(document.getElementById('film') as HTMLCanvasElement, store);
-    this.fx = new Fx(stage);
+    // The transition canvas sits over the room pieces and under the words.
+    this.fx = new Fx(document.body);
     this.blocks = new Blocks(document.getElementById('copy') as HTMLElement);
     this.blocks.setPhone(phone);
     this.pointer = new Pointer(document.documentElement);
+    this.rooms = new Rooms(store, quads, new WorkDialog());
+    new ServicesSheet();
     this.track = document.getElementById('track') as HTMLElement;
     this.lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.1, anchors: false });
     this.lenis.stop();
     this.sizeTrack();
     window.addEventListener('resize', () => this.onResize());
     this.wireLinks();
+    // Dialogs pause the smooth scroll underneath them.
+    document.addEventListener('northfold:modal', (e) => {
+      if ((e as CustomEvent<boolean>).detail) this.lenis.stop();
+      else this.lenis.start();
+    });
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
   }
@@ -81,6 +96,7 @@ export class Walk {
       const a = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
       if (!a) return;
       e.preventDefault();
+      this.lenis.start(); // a dialog that held the scroll is closing
       if (a.dataset.go === 'top') this.lenis.scrollTo(0, { duration: 1.6 });
       else this.lenis.scrollTo(`#${a.dataset.go}`, { duration: 2 });
     });
@@ -150,7 +166,28 @@ export class Walk {
     return { base: { road: true } };
   }
 
+  /**
+   * Room pieces leave fast when a transition starts: html.cut is on from 2% of a transition and
+   * --rcf (their opacity) falls to 0 by 14%, as in the reference.
+   */
+  private fadeRoomUi(s: Seg, l: number): void {
+    const inter = s.kind === 'inter';
+    const p = clamp(l / 0.97, 0, 1);
+    const on = inter && p > 0.02;
+    if (on !== this.cut) {
+      this.cut = on;
+      this.root.classList.toggle('cut', on);
+    }
+    const cf = inter ? (1 - smooth(p, 0, 0.14)).toFixed(3) : '1';
+    if (cf !== this.cutFade) {
+      this.cutFade = cf;
+      this.root.style.setProperty('--rcf', cf);
+    }
+  }
+
   private loop(time: number): void {
+    const dt = Math.min(0.05, Math.max(0, (time - (this.lastT || time)) / 1000));
+    this.lastT = time;
     this.lenis.raf(time);
     this.pointer.tick();
     const raw = window.scrollY / this.unitPx;
@@ -162,6 +199,16 @@ export class Walk {
     const look: Look = { x: -x * LOOK_X, y: -y * LOOK_Y };
     this.film.draw(this.stage(s, l, look), look);
     this.blocks.update(this.pc, this.timeline);
+    this.fadeRoomUi(s, l);
+    this.rooms.update({
+      seg: s,
+      t: clamp(l, 0, 1),
+      dt,
+      now: time,
+      view: this.film.view,
+      look,
+      mouse: this.pointer.raw,
+    });
 
     const j = clamp(this.pc / this.timeline.total, 0, 1).toFixed(4);
     if (j !== this.lastJourney) {

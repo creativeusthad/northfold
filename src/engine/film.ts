@@ -17,6 +17,20 @@ export interface FilmState {
 /** Headroom around the cover fit, so looking around never shows an edge. */
 export const LOOK_PAD = 1.04;
 
+/**
+ * Where the base frame sits on screen, in css px: a frame pixel (x, y) is drawn at
+ * (ox + x * s, oy + y * s). Rooms use it to pin interface pieces onto screens in the render.
+ */
+export interface View {
+  scene: SceneKey;
+  index: number; // the frame actually drawn (can lag the wanted one while frames decode)
+  fw: number; // nominal frame size of the tier
+  fh: number;
+  s: number;
+  ox: number;
+  oy: number;
+}
+
 type Painter = (ctx: CanvasRenderingContext2D, lx: number, ly: number) => void;
 
 export class Film {
@@ -27,6 +41,8 @@ export class Film {
   private h = 0;
   private dpr = 1;
   private lastKey = '';
+  /** The base frame's placement, or null while the road (no scene) is showing. */
+  view: View | null = null;
 
   constructor(canvas: HTMLCanvasElement, store: FrameStore) {
     this.canvas = canvas;
@@ -52,6 +68,7 @@ export class Film {
   draw(state: FilmState, look: Look): void {
     const a = this.resolve(state.base);
     const b = state.over ? this.resolve(state.over) : null;
+    this.view = this.place(state.base, a.index, look);
     const mix = b ? Math.round((state.mix ?? 0) * 100) / 100 : 0;
     const lx = Math.round(look.x * this.dpr);
     const ly = Math.round(look.y * this.dpr);
@@ -69,17 +86,42 @@ export class Film {
     }
   }
 
-  private resolve(layer: Layer): { key: string; paint: Painter } {
+  private resolve(layer: Layer): { key: string; index: number; paint: Painter } {
     if ('road' in layer) {
-      return { key: 'road', paint: (ctx) => this.paintRoad(ctx) };
+      return { key: 'road', index: 0, paint: (ctx) => this.paintRoad(ctx) };
     }
     const hit = this.store.get(layer.scene, layer.index);
     if (!hit) {
-      return { key: `${layer.scene}:empty`, paint: (ctx) => this.paintEmpty(ctx) };
+      return {
+        key: `${layer.scene}:empty`,
+        index: layer.index,
+        paint: (ctx) => this.paintEmpty(ctx),
+      };
     }
     return {
       key: `${layer.scene}:${hit.index}`,
+      index: hit.index,
       paint: (ctx, lx, ly) => this.paintCover(ctx, hit.bitmap, lx, ly),
+    };
+  }
+
+  /** The same cover fit and look clamp as paintCover, in css px, at the tier's nominal size. */
+  private place(layer: Layer, index: number, look: Look): View | null {
+    if ('road' in layer) return null;
+    const info = this.store.manifest.scenes[layer.scene].tiers[this.store.tier];
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const s = Math.max(W / info.w, H / info.h) * LOOK_PAD;
+    const mx = (info.w * s - W) / 2;
+    const my = (info.h * s - H) / 2;
+    return {
+      scene: layer.scene,
+      index,
+      fw: info.w,
+      fh: info.h,
+      s,
+      ox: -mx + Math.max(-mx, Math.min(mx, look.x)),
+      oy: -my + Math.max(-my, Math.min(my, look.y)),
     };
   }
 
