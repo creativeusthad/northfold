@@ -85,8 +85,11 @@ export class Film {
     const a = this.resolve(state.base);
     const b = state.over ? this.resolve(state.over) : null;
     // Nothing of the scene decoded yet (a moment after a jump): keep the last picture on screen
-    // rather than flashing to black.
-    if (a.key.endsWith(':empty') && this.lastKey && !this.lastKey.includes(':empty')) return;
+    // rather than flashing to black, but let the room pieces move on to the new scene.
+    if (a.key.endsWith(':empty') && this.lastKey && !this.lastKey.includes(':empty')) {
+      this.view = this.place(state.base, a.index, look);
+      return;
+    }
     // Room pieces follow the frame that dominates the blend.
     this.view =
       state.blend && b && (state.mix ?? 0) > 0.5 && state.over
