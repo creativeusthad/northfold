@@ -45,6 +45,10 @@ export class FooterTiles {
       },
       { threshold: [0, 0.25, 0.5] },
     ).observe(this.pit);
+    // The call-to-action's endless pulse only runs while the footer is on screen.
+    new IntersectionObserver((es) => foot.classList.toggle('seen', es[0].isIntersecting)).observe(
+      foot,
+    );
     this.wirePointer();
     let rw = window.innerWidth;
     let rt = 0;

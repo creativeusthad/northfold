@@ -306,7 +306,11 @@ export class Fx {
     if (img === last) return img;
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    } catch {
+      return last as ImageBitmap; // a frame closed by the store a moment ago: keep the last one
+    }
     return img;
   }
 

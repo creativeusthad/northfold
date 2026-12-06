@@ -11,7 +11,12 @@ export type Layer = { scene: SceneKey; index: number } | { road: true };
 export interface FilmState {
   base: Layer;
   over?: Layer;
-  mix?: number; // 0..1 opacity of `over` (cross-fade fallback only)
+  mix?: number; // 0..1 opacity of `over`
+  /**
+   * `over` is the next frame of the same film: blend the two only when both exact frames are
+   * decoded at the same size (as in the reference), otherwise show whichever is nearer.
+   */
+  blend?: boolean;
 }
 
 /** Headroom around the cover fit, so looking around never shows an edge. */
@@ -46,7 +51,7 @@ export class Film {
 
   constructor(canvas: HTMLCanvasElement, store: FrameStore) {
     this.canvas = canvas;
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('film: 2d context unavailable');
     this.ctx = ctx;
     this.store = store;
@@ -54,7 +59,9 @@ export class Film {
   }
 
   resize(): void {
-    this.dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+    // The reference's pixel-ratio cap: 1.75 on computers, 1.5 on phones.
+    const cap = this.store.tier === 'v' ? 1.5 : 1.75;
+    this.dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), cap);
     this.w = Math.round(window.innerWidth * this.dpr);
     this.h = Math.round(window.innerHeight * this.dpr);
     this.canvas.width = this.w;
@@ -65,10 +72,26 @@ export class Film {
   }
 
   /** Draws the state; skips the work when nothing visible changed. */
-  draw(state: FilmState, look: Look): void {
+  draw(input: FilmState, look: Look): void {
+    let state = input;
+    if (input.blend && input.over && 'scene' in input.base && 'scene' in input.over) {
+      const m = input.mix ?? 0;
+      const lo = this.store.exact(input.base.scene, input.base.index);
+      const hi = this.store.exact(input.over.scene, input.over.index);
+      if (!lo || !hi || m < 0.03 || m > 0.97 || lo.width !== hi.width) {
+        state = { base: m > 0.5 ? input.over : input.base };
+      }
+    }
     const a = this.resolve(state.base);
     const b = state.over ? this.resolve(state.over) : null;
-    this.view = this.place(state.base, a.index, look);
+    // Nothing of the scene decoded yet (a moment after a jump): keep the last picture on screen
+    // rather than flashing to black.
+    if (a.key.endsWith(':empty') && this.lastKey && !this.lastKey.includes(':empty')) return;
+    // Room pieces follow the frame that dominates the blend.
+    this.view =
+      state.blend && b && (state.mix ?? 0) > 0.5 && state.over
+        ? this.place(state.over, b.index, look)
+        : this.place(state.base, a.index, look);
     const mix = b ? Math.round((state.mix ?? 0) * 100) / 100 : 0;
     const lx = Math.round(look.x * this.dpr);
     const ly = Math.round(look.y * this.dpr);

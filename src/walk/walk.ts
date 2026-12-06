@@ -33,6 +33,16 @@ const LOOK_Y = 10;
 const lookX = (phone: boolean) => (phone ? window.innerWidth * 0.03 : LOOK_X);
 const lookY = (phone: boolean) => (phone ? window.innerHeight * 0.012 : LOOK_Y);
 
+/*
+ * Scroll feel, as in the reference: Lenis glides each wheel step over 1.15 s (expo ease-out), and
+ * the walk position then follows the scroll with its own easing (68% of the gap left per 60 Hz
+ * frame on computers, 55% on phones). On phones the follow speed is also capped, so a hard flick
+ * cannot outrun the frames. Units are % of the screen height per second.
+ */
+const FOLLOW_DESK = 0.68;
+const FOLLOW_PHONE = 0.55;
+const FOLLOW_MAX = /Android/i.test(navigator.userAgent) ? 700 : 380;
+
 export class Walk {
   readonly timeline: Timeline;
   private film: Film;
@@ -53,6 +63,10 @@ export class Walk {
   private pickTop = false;
   private cueAt: Record<string, number> = {};
   private covered = false;
+  private snap = true;
+  private calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private work = document.getElementById('work') as HTMLElement;
+  private journey = document.querySelector('#journey span') as HTMLElement;
 
   constructor(store: FrameStore, quads: Quads) {
     this.store = store;
@@ -63,12 +77,26 @@ export class Walk {
     this.fx = new Fx(document.body);
     this.blocks = new Blocks(document.getElementById('copy') as HTMLElement);
     this.blocks.setPhone(phone);
-    this.pointer = new Pointer(document.documentElement);
+    const copy = document.getElementById('copy') as HTMLElement;
+    const work = document.getElementById('work') as HTMLElement;
+    const tilted = copy.getElementsByClassName('on');
+    this.pointer = new Pointer(function* () {
+      yield work;
+      for (const el of tilted) yield el as HTMLElement;
+    });
     this.rooms = new Rooms(store, quads, new WorkDialog());
     new ServicesSheet();
     this.after = new After(store, new StartDrawer());
     this.track = document.getElementById('track') as HTMLElement;
-    this.lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.1, anchors: false });
+    this.lenis = new Lenis({
+      autoRaf: false,
+      smoothWheel: !this.calm.matches,
+      duration: 1.15,
+      wheelMultiplier: 0.85,
+      touchMultiplier: 1,
+      syncTouch: false,
+      anchors: false,
+    });
     this.lenis.stop();
     this.sizeTrack();
     window.addEventListener('resize', () => this.onResize());
@@ -106,6 +134,7 @@ export class Walk {
     if (pc < this.timeline.total) {
       this.lenis.scrollTo(this.timeline.unwarp(pc) * this.unitPx, { immediate: true, force: true });
     }
+    this.snap = true;
   }
 
   /** data-go links: the brand mark goes to the start, footer links to the sections below. */
@@ -128,6 +157,7 @@ export class Walk {
       immediate: true,
       force: true,
     });
+    this.snap = true;
   }
 
   private last(scene: SceneKey): number {
@@ -140,12 +170,21 @@ export class Walk {
 
     if (s.kind === 'room' && s.scene) {
       this.fx.hide();
-      const index = Math.round(t * this.last(s.scene));
-      this.store.setFocus(s.scene, index);
+      const scene = s.scene;
+      const last = this.last(scene);
+      // Between two frames the film blends them over the middle fifth (as in the reference), so a
+      // slow scroll glides instead of stepping.
+      const fr = t * last;
+      const lo = Math.floor(fr);
+      const hi = Math.min(last, lo + 1);
+      const mix = clamp((fr - lo - 0.4) / 0.2, 0, 1);
+      this.store.setFocus(scene, Math.round(fr));
       // Get the next room's first frame ready before its transition starts.
-      const next = SCENES[SCENES.indexOf(s.scene) + 1];
+      const next = SCENES[SCENES.indexOf(scene) + 1];
       if (next && t > 0.7) void this.store.decode(next, 0);
-      return { base: { scene: s.scene, index } };
+      if (hi === lo || mix <= 0) return { base: { scene, index: lo } };
+      if (mix >= 1) return { base: { scene, index: hi } };
+      return { base: { scene, index: lo }, over: { scene, index: hi }, mix, blend: true };
     }
 
     if (s.kind === 'inter' && s.from && s.from !== 'road') {
@@ -201,7 +240,7 @@ export class Walk {
     const cf = inter ? (1 - smooth(p, 0, 0.14)).toFixed(3) : '1';
     if (cf !== this.cutFade) {
       this.cutFade = cf;
-      this.root.style.setProperty('--rcf', cf);
+      this.work.style.setProperty('--rcf', cf);
     }
   }
 
@@ -230,21 +269,35 @@ export class Walk {
       this.pickTop = inE;
       this.root.classList.toggle('pk-over', inE);
     }
-    this.covered = this.after.update(show, cards, time) >= 1;
+    this.covered = this.after.update(show, cards, time, this.lenis.scroll) >= 1;
   }
 
   private loop(time: number): void {
-    const dt = Math.min(0.05, Math.max(0, (time - (this.lastT || time)) / 1000));
+    const elapsed = Math.max(0, (time - (this.lastT || time)) / 1000);
+    const dt = Math.min(0.05, elapsed);
     this.lastT = time;
     this.lenis.raf(time);
     this.pointer.tick();
-    const raw = window.scrollY / this.unitPx;
-    this.pc = this.timeline.warp(clamp(raw, 0, this.timeline.rawTotal));
+    const phone = this.store.tier === 'v';
+    // Lenis's own value, not window.scrollY: reading that after style writes forces a layout.
+    const scrollY = this.lenis.scroll;
+    const raw = scrollY / this.unitPx;
+    const target = this.timeline.warp(clamp(raw, 0, this.timeline.rawTotal));
+    if (this.snap || this.calm.matches || scrollY > this.after.docTop - window.innerHeight * 1.05) {
+      this.pc = target;
+      this.snap = false;
+    } else {
+      const fdt = phone ? Math.min(0.25, elapsed) : dt;
+      const step =
+        (target - this.pc) * (1 - Math.pow(phone ? FOLLOW_PHONE : FOLLOW_DESK, fdt * 60));
+      const cap = FOLLOW_MAX * fdt;
+      this.pc += phone ? clamp(step, -cap, cap) : step;
+      if (Math.abs(target - this.pc) < 0.001) this.pc = target;
+    }
     const s = this.timeline.at(this.pc);
     const l = this.timeline.local(this.pc, s);
 
     const { x, y } = this.pointer.pos;
-    const phone = this.store.tier === 'v';
     const look: Look = { x: -x * lookX(phone), y: -y * lookY(phone) };
     // Once the page below covers the walk, the film and the room pieces rest.
     if (!this.covered) {
@@ -269,7 +322,7 @@ export class Walk {
     const j = clamp(this.pc / this.timeline.total, 0, 1).toFixed(4);
     if (j !== this.lastJourney) {
       this.lastJourney = j;
-      this.root.style.setProperty('--journey', j);
+      this.journey.style.transform = `scaleX(${j})`;
     }
     requestAnimationFrame(this.loop);
   }

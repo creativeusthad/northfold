@@ -155,6 +155,11 @@ export class After {
     this.lastY = -1;
   }
 
+  /** Scroll position where the page below the walk begins. */
+  get docTop(): number {
+    return this.m.doc;
+  }
+
   /** Where the page's links land: the contact section sits at the end of the belt. */
   targetFor(id: string): number | null {
     if (id === 'top') return 0;
@@ -177,11 +182,10 @@ export class After {
   }
 
   /**
-   * show / cards: the pick board's entrance from the walk (0..1 each).
+   * show / cards: the pick board's entrance from the walk (0..1 each); y: the scroll position.
    * Returns how far the page has covered the walk (0..1).
    */
-  update(show: number, cards: number, now: number): number {
-    const y = window.scrollY;
+  update(show: number, cards: number, now: number, y: number): number {
     const { vh } = this.m;
     const cover = clamp(1 - (this.m.doc - y) / vh, 0, 1);
     this.pick.update(show, cards, cover);
@@ -221,12 +225,13 @@ export class After {
     if (e < 1) {
       const T = this.m.stick;
       let active = 0;
+      // Read every card's box first, then write: reading between writes forces a layout each time.
+      const rs = this.cards.map((c) => c.getBoundingClientRect());
       this.cards.forEach((c, i) => {
-        const r = c.getBoundingClientRect();
+        const r = rs[i];
         if (r.top <= T + 2) active = i;
-        const next = this.cards[i + 1];
-        let ov = 0;
-        if (next) ov = clamp(1 - (next.getBoundingClientRect().top - T) / r.height, 0, 1);
+        const next = rs[i + 1];
+        const ov = next ? clamp(1 - (next.top - T) / r.height, 0, 1) : 0;
         this.set(c, '--ov', ov.toFixed(3));
       });
       this.idx.forEach((li, i) => li.classList.toggle('on', i === active));

@@ -4,7 +4,7 @@
  * lands it comes alive (foil catches the light, the brochure opens, the label turns in ...).
  */
 import content from '../../content/en.json';
-import { clamp, Hint, inline, lerp, spring, st, Throw, vis } from './kit';
+import { box, clamp, Hint, inline, lerp, spring, st, Throw, vis } from './kit';
 import type { RoomCtx } from './rooms';
 
 const P = content.printRoom;
@@ -63,7 +63,7 @@ export class Print {
     this.hint.set(
       show && this.k > 0.95 && !this.touched,
       c.portrait ? c.vw / 2 : c.vw * 0.72,
-      c.portrait ? c.sheet - (this.hint.el.offsetHeight || 32) - 10 : c.vh * 0.1,
+      c.portrait ? c.sheet - (box(this.hint.el).h || 32) - 10 : c.vh * 0.1,
     );
     if (!show) return;
 
@@ -79,7 +79,7 @@ export class Print {
     let stack: { sc: number; y: number[] } | null = null;
     if (c.portrait) {
       const ks = this.cards.slice(0, 3);
-      const hs = ks.map((w) => w.offsetHeight || 130);
+      const hs = ks.map((w) => box(w).h || 130);
       const gap = 8;
       const avail = c.sheet - 54 - c.top;
       const sc = Math.min(0.92, (avail - gap * 2) / hs.reduce((a, b) => a + b, 0));
@@ -104,8 +104,8 @@ export class Print {
       const sp = spring(e);
       const D = this.throws[i];
       D.step(c.now);
-      const ww = w.offsetWidth || 280;
-      const hh = w.offsetHeight || 130;
+      const ww = box(w).w || 280;
+      const hh = box(w).h || 130;
       const scP = stack ? stack.sc : 1;
       const fl = c.reduced ? 0 : Math.sin(c.now / 1700 + i * 1.7) * 4;
       const tx =

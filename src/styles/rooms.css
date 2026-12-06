@@ -34,7 +34,7 @@
 }
 
 /* A transition hides the room's pieces fast: gone by 14% of it. */
-html.cut :is(.ring, .idw, .bbw, .prc, .hint10.on) {
+html.cut #work :is(.ring, .idw, .bbw, .prc, .hint10.on) {
   opacity: var(--rcf, 0) !important;
   transition: none !important;
 }

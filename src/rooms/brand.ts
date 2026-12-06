@@ -12,7 +12,7 @@ import content from '../../content/en.json';
 import media from '../../content/media.json';
 import { smooth } from '../engine/timeline';
 import { bbox, place, rectPts } from '../lib/quad';
-import { clamp, ease, eo, Hint, inline, lerp, spring, st, Throw, vis } from './kit';
+import { box, clamp, ease, eo, Hint, inline, lerp, spring, st, Throw, vis } from './kit';
 import type { RoomCtx } from './rooms';
 
 const B = content.brandRoom;
@@ -156,7 +156,7 @@ export class Brand {
     vis(this.wins, wOn);
     const hx = c.portrait ? c.vw / 2 : c.vw * 0.785;
     const hy = c.portrait
-      ? c.sheet - (this.hint.el.offsetHeight || 32) - 10
+      ? c.sheet - (box(this.hint.el).h || 32) - 10
       : Math.min(c.vh - 70, c.vh * 0.7 + 84);
     this.hint.set(
       wOn && this.pop > 0.95 && this.swal < 0.01 && this.big < 0.01 && !this.touched,
@@ -167,7 +167,7 @@ export class Brand {
       // Phones stack the cards in the space above the panel.
       let stack: { sc: number; y: number[] } | null = null;
       if (c.portrait) {
-        const hs = this.cards.map((w) => w.offsetHeight || 110);
+        const hs = this.cards.map((w) => box(w).h || 110);
         const gap = 8;
         const avail = c.sheet - 58 - c.top;
         const sc = Math.min(1, (avail - gap * (hs.length - 1)) / hs.reduce((a, b) => a + b, 0));
@@ -192,8 +192,8 @@ export class Brand {
         }
         const D = this.throws[i];
         D.step(c.now);
-        const ww = w.offsetWidth || 270;
-        const hh = w.offsetHeight || 110;
+        const ww = box(w).w || 270;
+        const hh = box(w).h || 110;
         const px = c.vw * (c.portrait ? 0.5 : SPOTS[i][0]) - ww / 2;
         const py = (stack ? stack.y[i] : c.vh * SPOTS[i][1]) - hh / 2;
         const m = ease(clamp(this.swal * 1.4 - i * 0.13, 0, 1));

@@ -27,6 +27,37 @@ export function st(el: HTMLElement, prop: string, value: string): void {
   else (el.style as unknown as Record<string, string>)[prop] = value;
 }
 
+/*
+ * Layout sizes of room pieces, kept up to date by a ResizeObserver. Rooms place their pieces on
+ * every frame; reading offsetWidth there, right after writing a transform, would force the browser
+ * to lay out the page again each time (several times a frame with a handful of cards).
+ */
+const sizes = new WeakMap<Element, { w: number; h: number }>();
+const watcher =
+  typeof ResizeObserver === 'undefined'
+    ? null
+    : new ResizeObserver((entries) => {
+        for (const e of entries) {
+          const b = e.borderBoxSize?.[0];
+          const el = e.target as HTMLElement;
+          sizes.set(
+            el,
+            b ? { w: b.inlineSize, h: b.blockSize } : { w: el.offsetWidth, h: el.offsetHeight },
+          );
+        }
+      });
+
+/** An element's layout size (as offsetWidth / offsetHeight), measured once and then watched. */
+export function box(el: HTMLElement): { w: number; h: number } {
+  let s = sizes.get(el);
+  if (!s || !watcher) {
+    s = { w: el.offsetWidth, h: el.offsetHeight };
+    sizes.set(el, s);
+    watcher?.observe(el, { box: 'border-box' });
+  }
+  return s;
+}
+
 /** Shows or hides with visibility, once per change. */
 export function vis(el: HTMLElement, on: boolean): void {
   st(el, 'visibility', on ? 'visible' : 'hidden');
@@ -143,7 +174,7 @@ export class Hint {
       this.el.classList.toggle('on', on);
     }
     if (!on) return;
-    const left = centre ? x - this.el.offsetWidth / 2 : x;
+    const left = centre ? x - box(this.el).w / 2 : x;
     st(this.el, 'transform', `translate3d(${left.toFixed(0)}px,${y.toFixed(0)}px,0)`);
   }
 }

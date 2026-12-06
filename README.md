@@ -27,11 +27,14 @@ The rooms use free stock footage from Pexels (no attribution required), cut with
 
 Each scene lives in `public/rooms/<scene>/<tier>/NNN.webp`, described by `public/rooms/manifest.json`.
 
-| Tier | Size                 | Use                                     |
-| ---- | -------------------- | --------------------------------------- |
-| `d`  | 1920 x 1080          | Desktop, wider than 820 px              |
-| `v`  | 1080 x 1920          | Phones and tablets, 820 px and narrower |
-| `s`  | 640 x 360, 14 frames | Previews and pick cards                 |
+| Tier | Size        | Use                                                                 |
+| ---- | ----------- | ------------------------------------------------------------------- |
+| `d`  | 1920 x 1080 | Desktop, wider than 820 px                                          |
+| `v`  | 1080 x 1920 | Phones and tablets, 820 px and narrower                             |
+| `s`  | 640 x 360   | Small film for `d`, same frame count: drawn while big frames decode |
+| `sv` | 360 x 640   | Small film for `v`, same frame count                                |
+
+Scrolling decodes a window of frames that leans the way the visitor scrolls, as in the reference (`src/engine/frames.ts`). Neighbouring frames blend over the middle fifth of each step, so a slow scroll glides instead of stepping.
 
 Until the real renders arrive, `npm run frames:placeholder` (Python 3 + Pillow) generates labelled stand-ins.
 

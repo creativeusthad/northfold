@@ -1,6 +1,10 @@
 /**
- * Pointer tilt: --hx / --hy follow the pointer (-1..1, eased); --lx / --ly offset the orange
- * edge glow of headlines the opposite way, like light catching raised letters.
+ * Pointer tilt: --hx / --hy follow the pointer (-1..1, eased); headlines tilt with them and their
+ * orange edge glow slides the other way, like light catching raised letters.
+ *
+ * The two values are written only onto the pieces that use them (the visible text blocks and the
+ * room layer), never onto the page root: a custom property on the root makes the browser restyle
+ * and re-lay-out the whole page on every frame the pointer moves.
  *
  * On phones and tablets the phone's tilt takes the pointer's place, as in the reference: the
  * resting angle slowly follows the way the phone is held, and 12 degrees either way is the full
@@ -11,12 +15,13 @@ export class Pointer {
   private ty = 0;
   private x = 0;
   private y = 0;
-  private root: HTMLElement;
-  private last = '';
+  private targets: () => Iterable<HTMLElement>;
+  private written = new WeakMap<HTMLElement, string>();
   private enabled: boolean;
 
-  constructor(root: HTMLElement) {
-    this.root = root;
+  /** targets: the elements that use --hx / --hy right now (asked on every frame). */
+  constructor(targets: () => Iterable<HTMLElement>) {
+    this.targets = targets;
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch =
@@ -98,11 +103,14 @@ export class Pointer {
     if (!this.enabled) return;
     this.x += (this.tx - this.x) * 0.06;
     this.y += (this.ty - this.y) * 0.06;
-    const k = `${this.x.toFixed(3)}|${this.y.toFixed(3)}`;
-    if (k === this.last) return;
-    this.last = k;
-    const s = this.root.style;
-    s.setProperty('--hx', this.x.toFixed(3));
-    s.setProperty('--hy', this.y.toFixed(3));
+    const hx = this.x.toFixed(3);
+    const hy = this.y.toFixed(3);
+    const k = `${hx}|${hy}`;
+    for (const el of this.targets()) {
+      if (this.written.get(el) === k) continue;
+      this.written.set(el, k);
+      el.style.setProperty('--hx', hx);
+      el.style.setProperty('--hy', hy);
+    }
   }
 }

@@ -13,7 +13,14 @@ import './styles/dialogs.css';
 import './styles/after.css';
 
 import content from '../content/en.json';
-import { FrameStore, SCENES, type Manifest, type SceneKey, type Tier } from './engine/frames';
+import {
+  FrameStore,
+  SCENES,
+  type Manifest,
+  type SceneKey,
+  type Size,
+  type Tier,
+} from './engine/frames';
 import { Quads } from './engine/quads';
 import { inject } from '@vercel/analytics';
 import { Loader } from './ui/loader';
@@ -46,10 +53,11 @@ async function boot(): Promise<void> {
     store.url('arrival', 0),
   );
 
-  // Required before the gate opens: every 2nd frame of the arrival walk, the first frame of each
-  // room, and the display fonts.
+  // Required before the gate opens: the arrival walk's small film, every 2nd frame of its big film,
+  // the first frame of each room, and the display fonts.
   const n = store.count('arrival');
-  const required: Array<[SceneKey, number]> = [];
+  const required: Array<[SceneKey, number, Size?]> = [];
+  for (let i = 0; i < n; i++) required.push(['arrival', i, 'small']);
   for (let i = 0; i < n; i += 2) required.push(['arrival', i]);
   for (const s of SCENES.slice(1)) required.push([s, 0]);
   let fontsDone = 0;

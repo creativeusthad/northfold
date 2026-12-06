@@ -2647,3 +2647,20 @@ html.on-ivory #journey {
 .skip:focus {
   translate: 0 0;
 }
+
+/*
+ * Endless animations run only while their piece can be seen. A running animation restyles its
+ * element on every frame even when it is hidden or off screen, and these add up during the walk.
+ */
+#copy .tx:not(.on) .pill.pri::after,
+#copy .tx:not(.on) .scroll-cue i::after,
+#pick:not(.live) .pill.pri::after,
+#pick:not(.live) .pk-more i,
+html:not(.after-on) #doc .pill.pri::after,
+#foot:not(.seen) .pill.pri::after,
+#foot:not(.seen) .f-cta.pill.big,
+.hint10:not(.on) .cue::before,
+.hint10:not(.on) .cue::after,
+#work:not([data-room='brand']) .caret {
+  animation: none;
+}
